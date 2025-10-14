@@ -1,0 +1,35 @@
+.header {
+  height: 83px;
+  background-color: var(--orange-100);
+  position: relative;
+  .header__logo {
+    position: absolute;
+    top: 25px;
+    left: 20px;
+    height: 37px;
+  }
+  .header__decoration {
+    position: absolute;
+    height: 60px;
+    bottom: 0;
+    right: 0;
+  }
+}
+.sources {
+  border-top: 2px solid var(--orange-500);
+  border-bottom: 2px solid var(--orange-500);
+  background-color: var(--orange-100);
+  position: relative;
+  .sources__header {
+    font-family: "Futura";
+    position: absolute;
+    left: 10px;
+    transform: translate(0, -50%);
+    background-color: var(--orange-100);
+    padding: 0 8px;
+    font-size: 14px;
+    span {
+      font-size: 8px;
+    }
+  }
+}

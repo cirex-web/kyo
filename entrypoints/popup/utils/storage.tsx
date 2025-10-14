@@ -1,0 +1,72 @@
+import { StorageSchema, StorageState } from "@/entrypoints/types/storage";
+import { createContext } from "react";
+import { browser } from "wxt/browser";
+
+type StorageKeys = keyof StorageState;
+
+class Subscriber {
+  notify: () => void;
+  key: StorageKeys;
+  constructor(key: StorageKeys, notify: () => void) {
+    this.notify = notify;
+    this.key = key;
+  }
+}
+const StorageClientContext = createContext<StorageClient | null>(null);
+export class StorageClient {
+  storageData: StorageState | undefined = undefined;
+  subscribers: Subscriber[] = [];
+}
+
+export function StorageProvider({
+  children,
+  storageClient,
+}: {
+  children: React.ReactNode;
+  storageClient: StorageClient;
+}) {
+  useEffect(() => {
+    browser.storage.local.get(null).then((data) => {
+      storageClient.storageData = StorageSchema.parse(data);
+      for (const s of storageClient.subscribers) s.notify();
+    });
+
+    browser.storage.local.onChanged.addListener((changes) => {
+      for (const [key, val] of Object.entries(changes)) {
+        storageClient.storageData = StorageSchema.parse({
+          ...storageClient.storageData,
+          [key]: val.newValue,
+        });
+        for (const s of storageClient.subscribers) {
+          if (s.key === key) s.notify();
+        }
+      }
+    });
+  }, []);
+  return (
+    <StorageClientContext.Provider value={storageClient}>
+      {children}
+    </StorageClientContext.Provider>
+  );
+}
+
+export function useStorage<K extends StorageKeys>(key: K) {
+  const [_, setCounter] = useState(0);
+  const subscriber = useRef(
+    new Subscriber(key, () => setCounter((x) => x + 1))
+  );
+  const storageClient = useContext(StorageClientContext);
+  if (storageClient === null)
+    throw new Error("Did you wrap this call in a storage provider?");
+  useEffect(() => {
+    storageClient.subscribers.push(subscriber.current);
+    console.log(storageClient.subscribers.length);
+    return () => {
+      storageClient.subscribers = storageClient.subscribers.filter(
+        (s) => s !== subscriber.current
+      );
+    };
+  }, []);
+
+  return storageClient.storageData?.[key];
+}

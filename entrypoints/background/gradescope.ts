@@ -70,8 +70,14 @@ export async function getAllGradescopeAssignments(
       );
       continue;
     }
+    const assignments = await getAssignmentsPerCourse(courseId).catch((e) => {
+      console.warn(
+        `Scraping course ${courseId} for Gradescope failed with error ${e}`
+      );
+      return [];
+    });
     allAssignments.push(
-      ...(await getAssignmentsPerCourse(courseId)).map((data) => ({
+      ...assignments.map((data) => ({
         submitted: data.submitted,
         name: data.assignmentName,
         id: data.id,

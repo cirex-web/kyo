@@ -1,14 +1,9 @@
 import { parse } from "node-html-parser";
 import { browser } from "wxt/browser";
 import { getAllCanvasAssignments } from "./canvas";
-import {
-  Assignment,
-  CoursesMap,
-  getData,
-  setData,
-  setUpInMemoryStorage,
-} from "./syncStorage";
+import { getData, setData, setUpInMemoryStorage } from "./syncStorage";
 import { getAllGradescopeAssignments } from "./gradescope";
+import { Assignment, CoursesMap } from "../types/storage";
 
 // local state; popup on init can ask service worker if anything is currently ongoing
 // alternatively service worker can just send over status every second

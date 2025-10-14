@@ -1,0 +1,65 @@
+import z from "zod";
+
+export const AssignmentSchema = z.object({
+  submitted: z.boolean(),
+  name: z.string(),
+  id: z.string(),
+  url: z.string(),
+  due: z.number().nullable(),
+  courseId: z
+    .number()
+    .transform((x) => x.toString())
+    .or(z.string()),
+  // courseName:z.string()
+});
+
+/** Mapping from course id to info */
+export const CourseSchema = z.partialRecord(
+  z.string(),
+  z.object({
+    tracked: z.boolean(),
+    name: z.string(),
+  })
+);
+export type Assignment = z.infer<typeof AssignmentSchema>;
+export type CoursesMap = z.infer<typeof CourseSchema>;
+
+// sync/synchronous storage
+export const StorageSchema = z.object({
+  version: z.literal("1").default("1"),
+  sources: z
+    .array(
+      z.discriminatedUnion("source", [
+        z.object({ source: z.literal("gradescope"), id: z.string() }),
+        z.object({
+          source: z.literal("canvas"),
+          baseUrl: z.string(),
+          id: z.string(),
+        }),
+      ])
+    )
+    .default([]),
+
+  data: z
+    .partialRecord(
+      z.string(),
+      z.object({
+        assignments: z.array(AssignmentSchema),
+        courses: CourseSchema,
+      })
+    )
+    .default({}),
+
+  scrapeStatus: z
+    .partialRecord(
+      z.string(),
+      z.object({
+        status: z.enum(["scraping", "failed", "success"]),
+        lastScraped: z.number().nullable(),
+        lastSuccess: z.number().nullable(),
+        pid: z.number(),
+      })
+    )
+    .default({}),
+});
+export type StorageState = z.infer<typeof StorageSchema>;

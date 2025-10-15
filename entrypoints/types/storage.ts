@@ -62,4 +62,4 @@ export const StorageSchema = z.object({
     )
     .default({}),
 });
-export type StorageState = z.infer<typeof StorageSchema>;
+export type StorageSchema = z.infer<typeof StorageSchema>;

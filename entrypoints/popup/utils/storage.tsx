@@ -1,8 +1,8 @@
-import { StorageSchema, StorageState } from "@/entrypoints/types/storage";
+import { StorageSchema } from "@/entrypoints/types/storage";
 import { createContext } from "react";
 import { browser } from "wxt/browser";
-
-type StorageKeys = keyof StorageState;
+import { motion } from "motion/react";
+type StorageKeys = keyof StorageSchema;
 
 class Subscriber {
   notify: () => void;
@@ -14,7 +14,7 @@ class Subscriber {
 }
 const StorageClientContext = createContext<StorageClient | null>(null);
 export class StorageClient {
-  storageData: StorageState | undefined = undefined;
+  storageData: StorageSchema | undefined = undefined;
   subscribers: Subscriber[] = [];
 }
 
@@ -25,10 +25,13 @@ export function StorageProvider({
   children: React.ReactNode;
   storageClient: StorageClient;
 }) {
+  const [loaded, setLoaded] = useState(false);
+
   useEffect(() => {
     browser.storage.local.get(null).then((data) => {
       storageClient.storageData = StorageSchema.parse(data);
-      for (const s of storageClient.subscribers) s.notify();
+      setLoaded(true);
+      for (const s of storageClient.subscribers) s.notify(); // technically we don't need this since we force a re-render on everything anyways
     });
 
     browser.storage.local.onChanged.addListener((changes) => {
@@ -45,7 +48,7 @@ export function StorageProvider({
   }, []);
   return (
     <StorageClientContext.Provider value={storageClient}>
-      {children}
+      {loaded && <div>{children}</div>}
     </StorageClientContext.Provider>
   );
 }
@@ -68,5 +71,5 @@ export function useStorage<K extends StorageKeys>(key: K) {
     };
   }, []);
 
-  return storageClient.storageData?.[key];
+  return storageClient.storageData![key]; // elements that use this hook are only rendered when storage is loaded!
 }

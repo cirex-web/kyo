@@ -1,14 +1,14 @@
 import { browser } from "wxt/browser";
-import { StorageSchema, StorageState } from "../types/storage";
-let state: StorageState;
+import { StorageSchema } from "../types/storage";
+let state: StorageSchema;
 
 export async function setUpInMemoryStorage() {
   const data = await browser.storage.local.get();
   state = StorageSchema.parse(data);
 }
-export function setData<K extends keyof StorageState>(
+export function setData<K extends keyof StorageSchema>(
   key: K,
-  val: StorageState[K] | ((oldData: StorageState[K]) => StorageState[K])
+  val: StorageSchema[K] | ((oldData: StorageSchema[K]) => StorageSchema[K])
 ) {
   if (state === undefined) throw new Error("not ready yet!");
   if (typeof val === "function") {
@@ -18,7 +18,7 @@ export function setData<K extends keyof StorageState>(
   }
   browser.storage.local.set(state);
 }
-export function getData<K extends keyof StorageState>(key: K) {
+export function getData<K extends keyof StorageSchema>(key: K) {
   if (state === undefined) throw new Error("not ready yet!");
 
   return state[key];

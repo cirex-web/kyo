@@ -10,7 +10,10 @@
   -moz-osx-font-smoothing: grayscale;
 
   --orange-100: hsl(27, 82%, 98%);
+  --orange-300: #fac7b0;
   --orange-500: #f8ae8d;
+
+  --gray-700: #656565;
 }
 #root {
   width: 330px;
@@ -25,6 +28,9 @@ a:hover {
 }
 
 body {
-  min-height: 100vh;
+  min-height: 800px;
   margin: 0;
+  &::-webkit-scrollbar {
+    display: none; /* Older Safari and Chromium */
+  }
 }

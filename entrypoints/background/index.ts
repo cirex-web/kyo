@@ -3,7 +3,8 @@ import { browser } from "wxt/browser";
 import { getAllCanvasAssignments } from "./canvas";
 import { getData, setData, setUpInMemoryStorage } from "./syncStorage";
 import { getAllGradescopeAssignments } from "./gradescope";
-import { Assignment, CoursesMap } from "../types/storage";
+import { Assignment, CoursesMap, StorageSchema } from "../types/storage";
+import { MessageSchema } from "../types/messages";
 
 // local state; popup on init can ask service worker if anything is currently ongoing
 // alternatively service worker can just send over status every second
@@ -14,87 +15,90 @@ export interface ScrapeResult {
   assignments: Assignment[];
   courses: CoursesMap;
 }
-function scapeAllSources() {
-  const sources = getData("sources");
-  const curData = getData("data");
-  for (const source of sources) {
-    const pid = Math.floor(Math.random() * 1e10);
-    let thunk: () => Promise<ScrapeResult>; // who knew 150 might be useful??
-    if (source.source === "gradescope") {
-      thunk = async () =>
-        await getAllGradescopeAssignments(curData[source.id]?.courses ?? {});
-    } else {
-      thunk = async () =>
-        await getAllCanvasAssignments(
-          source.baseUrl,
-          curData[source.id]?.courses ?? {}
-        );
-    }
-    setData("scrapeStatus", (statuses) => ({
-      ...statuses,
-      [source.id]: {
-        lastScraped: statuses[source.id]?.lastScraped ?? null,
-        lastSuccess: statuses[source.id]?.lastSuccess ?? null,
-        status: "scraping",
-        pid: pid,
-      },
-    }));
-    thunk()
-      .then((scrapedData) => {
-        setData("scrapeStatus", (statuses) => {
-          if (statuses[source.id]?.pid === pid) {
-            // data still relevant, proceed
-            setData("data", (prevData) => ({
-              ...prevData,
-              [source.id]: scrapedData,
-            }));
-            const now = Date.now();
-            console.log(`Saved data for source ${source.source}!`);
-            return {
-              ...statuses,
-              [source.id]: {
-                lastSuccess: now,
-                lastScraped: now,
-                status: "success",
-                pid: pid,
-              },
-            };
-          } else {
-            console.log(
-              `Skipping scrape for ${JSON.stringify(
-                source
-              )} because there was a newer scrape`
-            );
-            return statuses;
-          }
-        });
-      })
-      .catch(() => {
-        setData("scrapeStatus", (statuses) => {
-          if (statuses[source.id]?.pid === pid) {
-            // data still relevant, proceed
-            const now = Date.now();
-            return {
-              ...statuses,
-              [source.id]: {
-                lastSuccess: statuses[source.id]?.lastSuccess ?? null,
-                lastScraped: now,
-                status: "failed",
-                pid: pid,
-              },
-            };
-          } else {
-            console.log(
-              `Skipping scrape for ${JSON.stringify(
-                source
-              )} because there was a newer scrape`
-            );
-            return statuses;
-          }
-        });
+function _scrapeSource(source: StorageSchema["sources"][0]) {
+  const curData = getData("data")[source.id];
+  const pid = Math.floor(Math.random() * 1e10);
+  let thunk: () => Promise<ScrapeResult>; // who knew 150 might be useful??
+  if (source.source === "gradescope") {
+    thunk = async () =>
+      await getAllGradescopeAssignments(curData?.courses ?? {});
+  } else {
+    thunk = async () =>
+      await getAllCanvasAssignments(source.baseUrl, curData?.courses ?? {});
+  }
+  setData("scrapeStatus", (statuses) => ({
+    ...statuses,
+    [source.id]: {
+      lastScraped: statuses[source.id]?.lastScraped ?? null,
+      lastSuccess: statuses[source.id]?.lastSuccess ?? null,
+      status: "scraping",
+      pid: pid,
+    },
+  }));
+  thunk()
+    .then((scrapedData) => {
+      setData("scrapeStatus", (statuses) => {
+        if (statuses[source.id]?.pid === pid) {
+          // data still relevant, proceed
+          setData("data", (prevData) => ({
+            ...prevData,
+            [source.id]: scrapedData,
+          }));
+          const now = Date.now();
+          console.log(`Saved data for source ${source.source}!`);
+          return {
+            ...statuses,
+            [source.id]: {
+              lastSuccess: now,
+              lastScraped: now,
+              status: "success",
+              pid: pid,
+            },
+          };
+        } else {
+          console.log(
+            `Skipping scrape for ${JSON.stringify(
+              source
+            )} because there was a newer scrape`
+          );
+          return statuses;
+        }
       });
+    })
+    .catch(() => {
+      setData("scrapeStatus", (statuses) => {
+        if (statuses[source.id]?.pid === pid) {
+          // data still relevant, proceed
+          const now = Date.now();
+          return {
+            ...statuses,
+            [source.id]: {
+              lastSuccess: statuses[source.id]?.lastSuccess ?? null,
+              lastScraped: now,
+              status: "failed",
+              pid: pid,
+            },
+          };
+        } else {
+          console.log(
+            `Skipping scrape for ${JSON.stringify(
+              source
+            )} because there was a newer scrape`
+          );
+          return statuses;
+        }
+      });
+    });
+}
+function scrapeSources(sourceId?: string) {
+  const sources = getData("sources");
+  for (const source of sources) {
+    if (sourceId === undefined || source.id === sourceId) {
+      _scrapeSource(source);
+    }
   }
 }
+
 function addCanvasSource(canvasBaseUrl: string) {
   setData("sources", (prevSources) => {
     if (
@@ -148,12 +152,21 @@ function resetScrapeStatus() {
 export default defineBackground(async () => {
   await setUpInMemoryStorage();
   resetScrapeStatus();
-  browser.runtime.onMessage.addListener(() => {}); // stub just in case
+  browser.runtime.onMessage.addListener((msg) => {
+    const { success, data } = MessageSchema.safeParse(msg);
+    if (!success) {
+      console.warn(`Skipping malformed message ${JSON.stringify(msg)}`);
+      return;
+    }
+    if (data.type === "refresh-source") {
+      scrapeSources(data.sourceId);
+    }
+    console.log(data);
+  });
   addCanvasSource(ROOT_CANVAS_URL);
   addGradescopeSource();
 
   // removeSource("c2b8b6c0-264a-462f-899b-464416f07e1d");
-  scapeAllSources();
 
   // console.log(await getAllCanvasAssignments(ROOT_CANVAS_URL));
 });

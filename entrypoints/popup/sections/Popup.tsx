@@ -1,0 +1,32 @@
+import css from "./Popup.module.css";
+
+export function Popup({
+  children,
+  isOpen,
+  setIsOpen,
+}: {
+  children: React.ReactNode;
+  isOpen: boolean;
+  setIsOpen: (open: boolean) => void;
+}) {
+  const overlayRef = useRef<HTMLDivElement | null>(null);
+  const popupRef = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    const onClick = (ev: PointerEvent) => {
+      if (!popupRef.current) return;
+      if (!ev.composedPath().includes(popupRef.current)) setIsOpen(false);
+    };
+
+    overlayRef.current?.addEventListener("click", onClick);
+    return () => overlayRef.current?.removeEventListener("click", onClick);
+  }, [isOpen]);
+  if (!isOpen) return;
+  return (
+    <div className={css["overlay"]} ref={overlayRef}>
+      <div className={css["popup"]} ref={popupRef}>
+        <div className={css["popup__decoration"]} />
+        {children}
+      </div>
+    </div>
+  );
+}

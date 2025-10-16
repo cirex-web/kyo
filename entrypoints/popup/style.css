@@ -9,15 +9,20 @@
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 
-  --orange-100: hsl(27, 82%, 98%);
+  --orange-100: #fef9f6;
+  --orange-150: hsl(19, 88%, 95%);
+  --orange-200: hsl(19, 88%, 91%);
   --orange-300: #fac7b0;
   --orange-500: #f8ae8d;
 
-  --gray-700: #656565;
+  --red-700: #cc4040;
+
+  --gray-500: hsl(0, 0%, 60%);
+  --gray-700: hsl(0, 0%, 40%);
+
+  word-wrap: break-word;
 }
-#root {
-  width: 330px;
-}
+
 a {
   font-weight: 500;
   color: #646cff;
@@ -26,11 +31,18 @@ a {
 a:hover {
   color: #535bf2;
 }
-
+button {
+  cursor: pointer;
+}
 body {
-  min-height: 800px;
+  height: 600px;
+  width: 330px;
+
   margin: 0;
   &::-webkit-scrollbar {
     display: none; /* Older Safari and Chromium */
   }
+}
+img {
+  -webkit-user-drag: none;
 }

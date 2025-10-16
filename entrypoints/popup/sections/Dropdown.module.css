@@ -1,0 +1,31 @@
+.container {
+  background-color: var(--orange-100);
+  position: fixed;
+  border: 2px solid var(--orange-500);
+  border-radius: 5px;
+  overflow: hidden;
+  .row-container {
+    border: none;
+    background-color: transparent;
+    display: block;
+    width: 100%;
+    transition: 0.1s all;
+    height: 38px;
+    display: flex;
+    img {
+      height: 18px;
+      display: block;
+      margin: auto 5px;
+    }
+    border-bottom: 2px solid var(--orange-300);
+    &:last-child {
+      border: none;
+    }
+    &:hover {
+      background-color: var(--orange-150);
+      &:active {
+        background-color: var(--orange-200);
+      }
+    }
+  }
+}

@@ -63,13 +63,16 @@ export function useStorage<K extends StorageKeys>(key: K) {
     throw new Error("Did you wrap this call in a storage provider?");
   useEffect(() => {
     storageClient.subscribers.push(subscriber.current);
-    console.log(storageClient.subscribers.length);
+
     return () => {
       storageClient.subscribers = storageClient.subscribers.filter(
         (s) => s !== subscriber.current
       );
     };
   }, []);
-
-  return storageClient.storageData![key]; // elements that use this hook are only rendered when storage is loaded!
+  if (storageClient.storageData === undefined)
+    throw new Error(
+      "Expected hook to only be rendered after initial storage load!"
+    );
+  return storageClient.storageData[key]; // elements that use this hook are only rendered when storage is loaded!
 }

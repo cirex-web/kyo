@@ -1,0 +1,47 @@
+.overlay {
+  position: fixed;
+  z-index: 727;
+  inset: 0;
+  background-color: rgba(0, 0, 0, 0.169);
+  backdrop-filter: blur(1px);
+  display: flex;
+  animation: fade-in-overlay 0.1s forwards;
+
+  .popup {
+    margin: auto;
+    background-color: var(--orange-100);
+    padding: 25px 25px;
+    border-radius: 10px;
+    position: relative;
+    animation: fade-in 0.1s forwards;
+    border: 1px solid var(--orange-500);
+    width: 220px;
+
+    .popup__decoration {
+      border-radius: 5px;
+      position: absolute;
+      z-index: -1;
+      inset: 5px;
+      border: 2px dashed var(--orange-500);
+    }
+  }
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+    transform: translate(0, 5px);
+  }
+  to {
+    transform: translate(0, 0);
+    opacity: 1;
+  }
+}
+
+@keyframes fade-in-overlay {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}

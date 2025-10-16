@@ -100,26 +100,29 @@ function scrapeSources(sourceId?: string) {
 }
 
 function addCanvasSource(canvasBaseUrl: string) {
-  setData("sources", (prevSources) => {
-    if (
-      prevSources.some(
-        (source) =>
-          source.source === "canvas" && source.baseUrl === canvasBaseUrl
-      )
+  const prevSources = getData("sources");
+  if (
+    prevSources.some(
+      (source) => source.source === "canvas" && source.baseUrl === canvasBaseUrl
     )
-      return prevSources;
-    return [
-      ...prevSources,
-      { source: "canvas", id: crypto.randomUUID(), baseUrl: canvasBaseUrl },
-    ];
-  });
+  )
+    return undefined;
+
+  const id = crypto.randomUUID();
+  setData("sources", [
+    ...prevSources,
+    { source: "canvas", id, baseUrl: canvasBaseUrl },
+  ]);
+  return id;
 }
 function addGradescopeSource() {
-  setData("sources", (prevSources) => {
-    if (prevSources.some((source) => source.source === "gradescope"))
-      return prevSources;
-    return [...prevSources, { source: "gradescope", id: crypto.randomUUID() }];
-  });
+  const prevSources = getData("sources");
+  if (prevSources.some((source) => source.source === "gradescope"))
+    return undefined;
+
+  const id = crypto.randomUUID();
+  setData("sources", [...prevSources, { source: "gradescope", id }]);
+  return id;
 }
 async function removeSource(sourceId: string) {
   const sources = getData("sources");
@@ -150,7 +153,7 @@ function resetScrapeStatus() {
   );
 }
 export default defineBackground(async () => {
-  await setUpInMemoryStorage();
+  await setUpInMemoryStorage(); // maybe hook this up to service worker on install??
   resetScrapeStatus();
   browser.runtime.onMessage.addListener((msg) => {
     const { success, data } = MessageSchema.safeParse(msg);
@@ -161,10 +164,22 @@ export default defineBackground(async () => {
     if (data.type === "refresh-source") {
       scrapeSources(data.sourceId);
     }
+    if (data.type === "delete-source") {
+      removeSource(data.sourceId);
+    }
+    if (data.type === "add-source") {
+      let newSourceId: string | undefined;
+      if (data.data.type === "gradescope") {
+        newSourceId = addGradescopeSource();
+      } else {
+        newSourceId = addCanvasSource(data.data.url);
+      }
+      if (newSourceId !== undefined) {
+        scrapeSources(newSourceId);
+      }
+    }
     console.log(data);
   });
-  addCanvasSource(ROOT_CANVAS_URL);
-  addGradescopeSource();
 
   // removeSource("c2b8b6c0-264a-462f-899b-464416f07e1d");
 

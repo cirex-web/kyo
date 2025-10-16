@@ -1,0 +1,11 @@
+.welcome {
+  .welcome__arrow {
+    margin: 20px 60px;
+  }
+  .welcome__text {
+    font-size: 16px;
+    font-family: "Satoshi";
+    text-align: center;
+    font-weight: 500;
+  }
+}

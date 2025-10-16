@@ -1,0 +1,136 @@
+.header {
+  height: 88px;
+  background-color: var(--orange-100);
+  position: relative;
+  .header__logo {
+    position: absolute;
+    top: 25px;
+    left: 20px;
+    height: 37px;
+  }
+  .header__decoration {
+    position: absolute;
+    height: 65px;
+    bottom: 0;
+    right: 0;
+  }
+}
+.sources {
+  border-top: 2px solid var(--orange-500);
+  border-bottom: 2px solid var(--orange-500);
+  background-color: var(--orange-100);
+  --top-padding: 16px; /* variable so that the Sources text can stay aligned */
+  padding: var(--top-padding) 10px 16px 16px;
+
+  position: relative;
+  display: flex;
+  height: 35px;
+  gap: 8px;
+  .sources__header {
+    font-family: "Futura";
+    position: absolute;
+    left: 10px;
+    transform: translate(0, calc(-50% - 3px - var(--top-padding)));
+    background-color: var(--orange-100);
+    padding: 0 8px;
+    font-size: 16px;
+    span {
+      font-size: 12px;
+      color: var(--gray-700);
+    }
+  }
+  .sources__box {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    background-color: transparent;
+    border: 2px solid var(--orange-500);
+    border-radius: 5px;
+    height: 100%;
+    cursor: pointer;
+    transition: 0.1s all;
+    padding: 0 10px;
+    &:hover {
+      background-color: var(--orange-150);
+    }
+    &.sources__box--failed {
+      border-color: hsl(0, 66%, 75%);
+    }
+
+    &.sources__box--success {
+      /* border-color: #49d75a; */
+    }
+    .box__logo {
+      height: 15px;
+      -webkit-user-drag: none;
+    }
+    .box__status_icon {
+      height: 15px;
+      &.box__status_icon--spinny {
+        opacity: 0.7;
+        animation: 1.2s spin infinite linear;
+      }
+      &.box__status_icon--clickable {
+        cursor: pointer;
+        &:hover {
+          filter: brightness(0.9);
+        }
+      }
+    }
+  }
+  .sources__add {
+    border: 2px solid var(--orange-500);
+    background-color: transparent;
+    border-radius: 5px;
+    color: var(--orange-500);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    transition: 0.1s all;
+    &:hover {
+      filter: brightness(1.1);
+      cursor: pointer;
+    }
+  }
+}
+@keyframes spin {
+  from {
+    rotate: 0deg;
+  }
+  to {
+    rotate: 360deg;
+  }
+}
+:is(.sources-tooltip, #uwu) {
+  background-color: var(--orange-500);
+  color: black;
+  font-size: 12px;
+  font-family: "Hiragino";
+  --rt-opacity: 1;
+  min-width: 180px;
+  text-align: center;
+}
+
+.popup__logo {
+  height: 22px;
+}
+.popup__desc {
+  color: var(--gray-500);
+  font-family: "Satoshi";
+  font-size: 14px;
+  margin-top: 0px;
+  font-weight: 700;
+}
+
+.popup__remove-src {
+  margin-top: 15px;
+  border: none;
+  font-size: 14px;
+  background-color: var(--red-700);
+  color: white;
+  font-family: "Satoshi";
+  font-weight: 700;
+  padding: 6px 15px;
+  border-radius: 5px;
+}

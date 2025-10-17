@@ -1,5 +1,8 @@
 import css from "./Popup.module.css";
 
+/**
+ * Children aren't rendered unless popup is open
+ */
 export function Popup({
   children,
   isOpen,

@@ -4,11 +4,7 @@ import { defineConfig } from "wxt";
 export default defineConfig({
   modules: ["@wxt-dev/module-react"],
   manifest: {
-    host_permissions: [
-      "https://www.gradescope.com/*",
-      "https://canvas.cmu.edu/*",
-      "https://canvas.edu/*",
-    ],
+    optional_host_permissions: ["*://*/*"],
     permissions: ["storage", "unlimitedStorage"],
   },
   // srcDir: "src", (this breaks hot reload if you have nested entrypoints eg. background/index.ts)

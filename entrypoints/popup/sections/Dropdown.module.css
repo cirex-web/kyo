@@ -29,3 +29,97 @@
     }
   }
 }
+.canvas-popup {
+  padding: 15px 20px 20px;
+  position: relative;
+}
+
+.canvas__title {
+  font-size: 16px;
+  font-family: "Satoshi";
+  font-weight: 500;
+}
+.input-container {
+  display: flex;
+  gap: 10px;
+  margin-top: 10px;
+}
+.canvas__input {
+  border: none;
+  background-color: transparent;
+  border-bottom: 2px solid var(--orange-500);
+  font-size: 14px;
+  padding: 5px 0;
+  flex-grow: 1;
+  font-family: "Satoshi";
+  font-weight: 500;
+  &::placeholder {
+    color: var(--gray-400);
+  }
+  &:focus {
+    outline: none;
+  }
+}
+.canvas__submit {
+  background-color: var(--orange-300);
+  padding: 0 15px;
+  border: none;
+  border-radius: 5px;
+  font-family: "Satoshi";
+  font-weight: 700;
+  color: var(--orange-900);
+}
+
+.result-box {
+  background-color: var(--orange-100);
+  max-height: 300px;
+  overflow: auto;
+  margin-top: 5px;
+  --left-padding: 10px;
+  margin-left: calc(-1 * var(--left-padding));
+  .search-result {
+    padding: 5px 10px 5px var(--left-padding);
+    border-radius: 5px;
+    border: none;
+    background-color: transparent;
+    text-align: left;
+    width: 100%;
+    &:hover {
+      background-color: var(--orange-150);
+    }
+    .result__name {
+      font-size: 14px;
+      font-family: "Satoshi";
+      font-weight: 500;
+      line-height: 1.4;
+    }
+    .result__domain {
+      font-family: "Satoshi";
+      font-size: 12px;
+      color: var(--gray-500);
+      line-height: 1.5;
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      img {
+        height: 10px;
+        filter: brightness(1.2);
+      }
+      span {
+        text-wrap: nowrap;
+        text-overflow: ellipsis;
+        overflow: hidden;
+      }
+    }
+  }
+  .status-text {
+    display: block; /* otherwise margin is only applied to the first line */
+    font-size: 14px;
+    font-family: "Satoshi";
+    font-weight: 500;
+    margin-left: var(--left-padding);
+  }
+  .error-text {
+    color: var(--red-700);
+  }
+}

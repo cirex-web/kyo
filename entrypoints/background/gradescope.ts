@@ -41,10 +41,12 @@ export async function getAllGradescopeAssignments(
   const coursePageHTML = await (
     await fetch(ROOT_GRADESCOPE_URL + "/account")
   ).text();
+
   const dom = parse(coursePageHTML);
   const courseElements = dom.querySelectorAll("a.courseBox");
   const allAssignments: Assignment[] = [];
   const newTrackedCoursesMap: CoursesMap = {};
+  if (courseElements.length === 0) throw new Error("No courses found!");
   for (const courseLink of courseElements) {
     const shortName =
       courseLink.querySelector(".courseBox--shortname")?.text ?? "";

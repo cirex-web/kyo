@@ -3,7 +3,7 @@ import { parseLinkHeader } from "../utils/parseLinkHeader";
 import parse from "node-html-parser";
 import { CoursesMap as CoursesMap, Assignment } from "./syncStorage";
 import { ScrapeResult } from ".";
-
+// TODO: fix types
 async function paginateEndpoint<ZodSchema extends ZodType>(
   url: string,
   schema: ZodSchema
@@ -108,6 +108,7 @@ export async function getAllCanvasAssignments(
 ): Promise<ScrapeResult> {
   const allAssignments: Assignment[] = [];
   const allCourses = await listCourses(rootCanvasUrl);
+  if (allCourses.length === 0) throw new Error("no courses found!");
   const newTrackedCourses = allCourses.reduce<CoursesMap>(
     (acc, course) => ({
       ...acc,

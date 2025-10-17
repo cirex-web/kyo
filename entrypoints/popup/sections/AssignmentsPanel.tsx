@@ -10,6 +10,10 @@ function WelcomePlaceholder() {
       <div className={css["welcome__text"]}>
         Welcome! Add your first source above
       </div>
+      <div className={css["welcome__help"]}>
+        If you're seeing no changes after adding a source, try restarting
+        chrome. The request site permissions feature is sometimes buggy.
+      </div>
     </div>
   );
 }

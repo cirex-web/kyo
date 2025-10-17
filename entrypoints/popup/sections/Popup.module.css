@@ -4,18 +4,18 @@
   inset: 0;
   background-color: rgba(0, 0, 0, 0.169);
   backdrop-filter: blur(1px);
-  display: flex;
   animation: fade-in-overlay 0.1s forwards;
 
   .popup {
-    margin: auto;
+    margin-top: 150px;
+    margin-inline: auto;
     background-color: var(--orange-100);
-    padding: 25px 25px;
+    padding: 5px;
     border-radius: 10px;
     position: relative;
     animation: fade-in 0.1s forwards;
     border: 1px solid var(--orange-500);
-    width: 220px;
+    width: 280px;
 
     .popup__decoration {
       border-radius: 5px;

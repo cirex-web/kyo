@@ -14,9 +14,11 @@
   --orange-200: hsl(19, 88%, 91%);
   --orange-300: #fac7b0;
   --orange-500: #f8ae8d;
+  --orange-900: #6d2505;
 
   --red-700: #cc4040;
 
+  --gray-400: hsl(0, 0%, 71%);
   --gray-500: hsl(0, 0%, 60%);
   --gray-700: hsl(0, 0%, 40%);
 
@@ -39,10 +41,24 @@ body {
   width: 330px;
 
   margin: 0;
-  &::-webkit-scrollbar {
-    display: none; /* Older Safari and Chromium */
-  }
 }
+::-webkit-scrollbar {
+  height: 13px;
+  /* scrollbar-width: 1px; */
+}
+::-webkit-scrollbar-button {
+  display: none;
+}
+::-webkit-scrollbar-track-piece {
+  background-color: transparent;
+}
+::-webkit-scrollbar-thumb {
+  border: 3px solid transparent;
+  background-clip: content-box;
+  border-radius: 10px;
+  background-color: var(--orange-500);
+}
+
 img {
   -webkit-user-drag: none;
 }

@@ -152,33 +152,50 @@ function resetScrapeStatus() {
     )
   );
 }
+async function requestOriginPermission(origin: string | string[]) {
+  return await browser.permissions
+    .request({
+      origins: (typeof origin === "string" ? [origin] : origin).map(
+        (origin) => origin + "/*"
+      ),
+    })
+    .catch((e) => {
+      console.error(e);
+      return false;
+    });
+}
 export default defineBackground(async () => {
   await setUpInMemoryStorage(); // maybe hook this up to service worker on install??
   resetScrapeStatus();
-  browser.runtime.onMessage.addListener((msg) => {
-    const { success, data } = MessageSchema.safeParse(msg);
+  browser.runtime.onMessage.addListener(async (msg) => {
+    const { success, data: parsedMsg } = MessageSchema.safeParse(msg);
     if (!success) {
       console.warn(`Skipping malformed message ${JSON.stringify(msg)}`);
       return;
     }
-    if (data.type === "refresh-source") {
-      scrapeSources(data.sourceId);
+    if (parsedMsg.type === "refresh-source") {
+      scrapeSources(parsedMsg.sourceId);
     }
-    if (data.type === "delete-source") {
-      removeSource(data.sourceId);
+    if (parsedMsg.type === "delete-source") {
+      removeSource(parsedMsg.sourceId);
     }
-    if (data.type === "add-source") {
+    if (parsedMsg.type === "add-source") {
       let newSourceId: string | undefined;
-      if (data.data.type === "gradescope") {
-        newSourceId = addGradescopeSource();
+      if (parsedMsg.data.type === "gradescope") {
+        const success = await requestOriginPermission([
+          "https://www.gradescope.com",
+          "https://gradescope.com",
+        ]);
+        if (success) newSourceId = addGradescopeSource();
       } else {
-        newSourceId = addCanvasSource(data.data.url);
+        const success = await requestOriginPermission(parsedMsg.data.url);
+        if (success) newSourceId = addCanvasSource(parsedMsg.data.url);
       }
       if (newSourceId !== undefined) {
         scrapeSources(newSourceId);
       }
     }
-    console.log(data);
+    console.log(parsedMsg);
   });
 
   // removeSource("c2b8b6c0-264a-462f-899b-464416f07e1d");

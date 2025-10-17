@@ -17,7 +17,7 @@ import plusIcon from "../assets/+.svg?inline";
 import cslx from "clsx";
 import { Dropdown } from "./Dropdown";
 import { Popup } from "./Popup";
-
+import globeIcon from "../assets/globe.svg?inline";
 function SourceBox({
   data: source,
 }: {
@@ -105,25 +105,27 @@ function SourceBox({
         </button>
       </a>
       <Popup isOpen={infoPopupOpen} setIsOpen={setInfoPopupOpen}>
-        <img
-          className={css["popup__logo"]}
-          src={source.source === "gradescope" ? gradescopeLogo : canvasLogo}
-          alt=""
-        />
-        <div className={css["popup__desc"]}>
-          Root url:{" "}
-          {source.source === "gradescope"
-            ? "https://gradescope.com"
-            : source.baseUrl}
+        <div className={css["popup"]}>
+          <img
+            className={css["popup__logo"]}
+            src={source.source === "gradescope" ? gradescopeLogo : canvasLogo}
+            alt=""
+          />
+          <div className={css["popup__desc"]}>
+            <img className={css[""]} src={globeIcon} alt="" />
+            {source.source === "gradescope"
+              ? "https://gradescope.com"
+              : source.baseUrl}
+          </div>
+          <button
+            className={css["popup__remove-src"]}
+            onClick={() => {
+              sendMessage({ type: "delete-source", sourceId: source.id });
+            }}
+          >
+            Remove source
+          </button>
         </div>
-        <button
-          className={css["popup__remove-src"]}
-          onClick={() => {
-            sendMessage({ type: "delete-source", sourceId: source.id });
-          }}
-        >
-          Remove source
-        </button>
       </Popup>
     </>
   );
@@ -139,35 +141,36 @@ export function Header() {
         <img className={css["header__logo"]} src={logo} alt="" />
         <img className={css["header__decoration"]} src={shrine} alt="" />
       </div>
-
-      <div className={css["sources"]}>
+      <div className={css["sources-container"]}>
         <div className={css["sources__header"]}>
           Sources <span>refreshes every 30 min</span>
         </div>
-        {sources.map((s) => {
-          return (
-            <SourceBox data={{ ...s, ...scrapeStatuses[s.id] }} key={s.id} />
-          );
-        })}
-        <button
-          className={css["sources__add"]}
-          onClick={() => {
-            setDropdownOpen(true);
-          }}
-          ref={plusButtonRef}
-        >
-          <img className={css[""]} src={plusIcon} alt="" />
-        </button>
-        <Dropdown
-          isOpen={dropdownOpen}
-          onClose={() => setDropdownOpen(false)}
-          plusButtonRef={plusButtonRef}
-        />
-        <Tooltip
-          id="sources-tooltip"
-          clickable
-          className={css["sources-tooltip"]}
-        />
+        <div className={css["sources"]}>
+          {sources.map((s) => {
+            return (
+              <SourceBox data={{ ...s, ...scrapeStatuses[s.id] }} key={s.id} />
+            );
+          })}
+          <button
+            className={css["sources__add"]}
+            onClick={() => {
+              setDropdownOpen(true);
+            }}
+            ref={plusButtonRef}
+          >
+            <img className={css[""]} src={plusIcon} alt="" />
+          </button>
+          <Dropdown
+            isOpen={dropdownOpen}
+            onClose={() => setDropdownOpen(false)}
+            plusButtonRef={plusButtonRef}
+          />
+          <Tooltip
+            id="sources-tooltip"
+            clickable
+            className={css["sources-tooltip"]}
+          />
+        </div>
       </div>
     </>
   );

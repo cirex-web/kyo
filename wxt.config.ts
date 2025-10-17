@@ -5,7 +5,7 @@ export default defineConfig({
   modules: ["@wxt-dev/module-react"],
   manifest: {
     optional_host_permissions: ["*://*/*"],
-    permissions: ["storage", "unlimitedStorage"],
+    permissions: ["storage", "unlimitedStorage", "alarms"],
   },
   // srcDir: "src", (this breaks hot reload if you have nested entrypoints eg. background/index.ts)
 });

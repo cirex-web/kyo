@@ -6,11 +6,6 @@ import { getAllGradescopeAssignments } from "./gradescope";
 import { Assignment, CoursesMap, StorageSchema } from "../types/storage";
 import { MessageSchema } from "../types/messages";
 
-// local state; popup on init can ask service worker if anything is currently ongoing
-// alternatively service worker can just send over status every second
-// trackedCourses key under every source key. scraper is responsible for adding classes it finds that are not in trackedCourses. when scraping, ignore things marked as false. should prevent race conditions on update.
-
-const ROOT_CANVAS_URL = "https://canvas.cmu.edu";
 export interface ScrapeResult {
   assignments: Assignment[];
   courses: CoursesMap;
@@ -90,6 +85,7 @@ function _scrapeSource(source: StorageSchema["sources"][0]) {
       });
     });
 }
+/** If sourceId is undefined, we'll scrape all sources */
 function scrapeSources(sourceId?: string) {
   const sources = getData("sources");
   for (const source of sources) {
@@ -164,9 +160,26 @@ async function requestOriginPermission(origin: string | string[]) {
       return false;
     });
 }
+
+/** Chat am I cooked */
+async function setUpRecurringScrape() {
+  const alarm = await browser.alarms.get("shikanokonokonokokoshitantan");
+  if (alarm === undefined) {
+    // because apparently alarms can just disappear lmao
+    await browser.alarms.create("shikanokonokonokokoshitantan", {
+      delayInMinutes: 0,
+      periodInMinutes: 30,
+    });
+    console.log("initialized alarm!");
+  }
+}
+
 export default defineBackground(async () => {
-  await setUpInMemoryStorage(); // maybe hook this up to service worker on install??
-  resetScrapeStatus();
+  setUpInMemoryStorage().then(() => {
+    resetScrapeStatus();
+    setUpRecurringScrape();
+  });
+
   browser.runtime.onMessage.addListener(async (msg) => {
     const { success, data: parsedMsg } = MessageSchema.safeParse(msg);
     if (!success) {
@@ -197,27 +210,10 @@ export default defineBackground(async () => {
     }
     console.log(parsedMsg);
   });
-
-  // removeSource("c2b8b6c0-264a-462f-899b-464416f07e1d");
-
-  // console.log(await getAllCanvasAssignments(ROOT_CANVAS_URL));
+  browser.alarms.onAlarm.addListener((alarm) => {
+    console.log(alarm.name, "Alarm has been triggered!");
+    setUpInMemoryStorage().then(() => {
+      scrapeSources();
+    });
+  });
 });
-
-/*  
-
-key on source + class id + assignment id for deduping, 
-
-Canvas
-https://canvas.cmu.edu/api/v1/courses/49549/assignment_groups?exclude_assignment_submission_types%5B%5D=wiki_page&exclude_response_fields%5B%5D=description&exclude_response_fields%5B%5D=rubric&include%5B%5D=assignments&include%5B%5D=discussion_topic&include%5B%5D=checkpoints&include%5B%5D=assessment_requests&override_assignment_dates=true&per_page=50
-(query for assignment groups to get all assignment id -> assignment info mappings)
-
-https://canvas.cmu.edu/api/v1/courses/49549/students/submissions?per_page=50&include[]=sub_assignment_submissions
-(get submissions, so you can then match up the thing with the thing, yes.)
-
-
-for the second one: bookmark:WzI0OTM3NzAzXQ
-base 64 of [last submission id that you saw]
-
-later
-do we want to store a separate list of classes? sure yea (so frontend can opt to untrack some classes. not sure why... but okay yea kk. I mean technically we can do this )
-*/

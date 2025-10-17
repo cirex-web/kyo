@@ -3,6 +3,11 @@ import { StorageSchema } from "../types/storage";
 let state: StorageSchema;
 
 export async function setUpInMemoryStorage() {
+  if (state !== undefined) {
+    console.log("db already initialized!");
+    return;
+  }
+  console.log("Initializing in-memory db!");
   const data = await browser.storage.local.get();
   state = StorageSchema.parse(data);
 }

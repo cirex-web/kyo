@@ -1,7 +1,6 @@
 import { useStorage } from "../utils/storage";
 import gradescopeLogo from "../assets/gradescope.svg?inline";
 import canvasLogo from "../assets/canvas.svg?inline";
-import plusIcon from "../assets/+.svg";
 import css from "./Dropdown.module.css";
 import { sendMessage } from "../utils/messaging";
 import { RefObject } from "react";

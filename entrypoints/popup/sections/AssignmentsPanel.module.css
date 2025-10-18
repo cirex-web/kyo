@@ -43,12 +43,18 @@
       .assignment__due-time {
         font-family: Satoshi;
         font-size: 12px;
-        background-color: #6da3f5;
         color: white;
         padding: 3px 7px;
         border-radius: 3px;
         width: fit-content;
         font-weight: 800;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        img {
+          margin-bottom: 1px;
+          height: 1em;
+        }
       }
       .assignment__name {
         display: block;

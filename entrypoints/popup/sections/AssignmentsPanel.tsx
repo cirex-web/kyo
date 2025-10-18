@@ -5,6 +5,8 @@ import { Assignment, CoursesMap } from "@/entrypoints/types/storage";
 import { DateTime, Interval } from "luxon";
 import gradescopeIcon from "../assets/gradescope-icon.svg?inline";
 import canvasIcon from "../assets/canvas-icon.svg?inline";
+import emptyCheckmark from "../assets/empty-check.svg?inline";
+import filledCheckmark from "../assets/filled-check.svg";
 function DaySection({
   day,
   assignmentsForThatDay,
@@ -39,8 +41,20 @@ function DaySection({
           {assignmentsForThatDay.map((assignment) => {
             return (
               <div className={css["assignment"]}>
-                <div className={css["assignment__due-time"]}>
-                  <div className={css["due-time__check"]}></div>
+                <div
+                  className={css["assignment__due-time"]}
+                  style={{
+                    backgroundColor: assignment.submitted
+                      ? "#91d58b"
+                      : "#6da3f5",
+                  }}
+                >
+                  <img
+                    className={css["due-time__check"]}
+                    src={
+                      assignment.submitted ? filledCheckmark : emptyCheckmark
+                    }
+                  />
                   <div className={css["due-time__time"]}>
                     {assignment.due
                       ? DateTime.fromMillis(assignment.due).toLocaleString(

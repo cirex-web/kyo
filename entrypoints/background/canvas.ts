@@ -1,9 +1,9 @@
 import z, { ZodType } from "zod";
 import { parseLinkHeader } from "../utils/parseLinkHeader";
 import parse from "node-html-parser";
-import { CoursesMap as CoursesMap, Assignment } from "./syncStorage";
+import { CoursesMap, Assignment } from "@/entrypoints/types/storage";
 import { ScrapeResult } from ".";
-// TODO: fix types
+
 async function paginateEndpoint<ZodSchema extends ZodType>(
   url: string,
   schema: ZodSchema

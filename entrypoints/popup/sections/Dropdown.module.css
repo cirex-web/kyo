@@ -1,6 +1,7 @@
 .container {
   background-color: var(--orange-100);
   position: fixed;
+  z-index: 727;
   border: 2px solid var(--orange-500);
   border-radius: 5px;
   overflow: hidden;
@@ -118,6 +119,7 @@
     font-family: "Satoshi";
     font-weight: 500;
     margin-left: var(--left-padding);
+    color: var(--gray-700);
   }
   .error-text {
     color: var(--red-700);

@@ -1,7 +1,7 @@
 import { StorageSchema } from "@/entrypoints/types/storage";
 import { createContext } from "react";
 import { browser } from "wxt/browser";
-import { motion } from "motion/react";
+
 type StorageKeys = keyof StorageSchema;
 
 class Subscriber {

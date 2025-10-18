@@ -1,3 +1,4 @@
+import clsx from "clsx";
 import css from "./Popup.module.css";
 
 /**
@@ -7,10 +8,12 @@ export function Popup({
   children,
   isOpen,
   setIsOpen,
+  centered = true,
 }: {
   children: React.ReactNode;
   isOpen: boolean;
   setIsOpen: (open: boolean) => void;
+  centered?: boolean;
 }) {
   const overlayRef = useRef<HTMLDivElement | null>(null);
   const popupRef = useRef<HTMLDivElement | null>(null);
@@ -26,7 +29,10 @@ export function Popup({
   if (!isOpen) return;
   return (
     <div className={css["overlay"]} ref={overlayRef}>
-      <div className={css["popup"]} ref={popupRef}>
+      <div
+        className={clsx(css["popup"], centered && css["popup--centered"])}
+        ref={popupRef}
+      >
         <div className={css["popup__decoration"]} />
         {children}
       </div>

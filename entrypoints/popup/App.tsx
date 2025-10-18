@@ -15,7 +15,9 @@ function App() {
   return (
     <>
       <div className={css["main-container"]}>
-        <Header />
+        <div className={css["header"]}>
+          <Header />
+        </div>
         <div className={css["scrollable"]}>
           <AssignmentsPanel />
         </div>

@@ -109,12 +109,13 @@ function CanvasPopupContent({
           <span className={css["status-text"]}>Searching...</span>
         ) : typeof modifiedSearchResults === "string" ? (
           <div className={css["status-text"] + " " + css["error-text"]}>
-            {modifiedSearchResults} (If this problem persists, you can also
-            enter a Canvas url above)
+            {modifiedSearchResults} If this problem persists, you can also enter
+            a url (eg. https://canvas.cmu.edu)
           </div>
         ) : modifiedSearchResults.length === 0 && searchString.length !== 0 ? (
           <span className={css["status-text"]}>
-            No results found (you can also enter a Canvas url above)
+            No results found. You can also enter a url (eg.
+            https://canvas.cmu.edu)
           </span>
         ) : (
           modifiedSearchResults.map((result) => {
@@ -175,7 +176,10 @@ export function Dropdown({
     if (plusButtonRef.current === null || dropdownRef.current === null) return;
     const { bottom, left, right } =
       plusButtonRef.current.getBoundingClientRect();
-    if (left + dropdownRef.current.clientWidth + 10 >= window.innerWidth) {
+    if (
+      left + Math.max(90, dropdownRef.current.clientWidth) + 10 >=
+      window.innerWidth
+    ) {
       // align to right of plus button
       dropdownRef.current.style.right =
         Math.max(5, window.innerWidth - right) + "px";
@@ -236,7 +240,11 @@ export function Dropdown({
           </motion.div>
         )}
       </AnimatePresence>
-      <Popup isOpen={canvasPopupOpen} setIsOpen={setCanvasPopupOpen}>
+      <Popup
+        isOpen={canvasPopupOpen}
+        setIsOpen={setCanvasPopupOpen}
+        centered={false}
+      >
         <CanvasPopupContent
           onClose={async (canvasDomain) => {
             sendMessage({

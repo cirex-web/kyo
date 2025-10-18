@@ -5,10 +5,12 @@
   background-color: rgba(0, 0, 0, 0.169);
   backdrop-filter: blur(1px);
   animation: fade-in-overlay 0.1s forwards;
+  display: flex;
 
   .popup {
     margin-top: 150px;
     margin-inline: auto;
+    margin-bottom: auto;
     background-color: var(--orange-100);
     padding: 5px;
     border-radius: 10px;
@@ -23,6 +25,9 @@
       z-index: -1;
       inset: 5px;
       border: 2px dashed var(--orange-500);
+    }
+    &.popup--centered {
+      margin: auto;
     }
   }
 }

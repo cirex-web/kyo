@@ -54,7 +54,7 @@ function _scrapeSource(source: StorageSchema["sources"][0]) {
           console.log(
             `Skipping scrape for ${JSON.stringify(
               source
-            )} because there was a newer scrape`
+            )} because it's no longer relevant`
           );
           return statuses;
         }
@@ -78,7 +78,7 @@ function _scrapeSource(source: StorageSchema["sources"][0]) {
           console.log(
             `Skipping scrape for ${JSON.stringify(
               source
-            )} because there was a newer scrape`
+            )} because it's no longer relevant`
           );
           return statuses;
         }

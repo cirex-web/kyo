@@ -3,6 +3,7 @@ import { sendMessage } from "./utils/messaging";
 import { Header } from "./sections/Header";
 import { AssignmentsPanel } from "./sections/AssignmentsPanel";
 import css from "./App.module.css";
+
 function App() {
   useEffect(() => {
     const intervalId = setInterval(() => {

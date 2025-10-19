@@ -3,25 +3,27 @@ import { parseLinkHeader } from "../utils/parseLinkHeader";
 import parse from "node-html-parser";
 import { CoursesMap, Assignment } from "@/entrypoints/types/storage";
 import { ScrapeResult } from ".";
+import { retryFetch } from "./utils";
 
 async function paginateEndpoint<ZodSchema extends ZodType>(
   url: string,
   schema: ZodSchema
 ) {
-  let response: Response | null = null;
+  let prevResponse: Response | null = null;
   const result = [];
   while (true) {
-    const nextLink: string | undefined = response
-      ? parseLinkHeader(response.headers.get("Link"))?.next
+    const nextLink: string | undefined = prevResponse
+      ? parseLinkHeader(prevResponse.headers.get("Link"))?.next
       : url;
     if (nextLink === undefined) break;
-    response = await fetch(nextLink);
-    if (!response.ok) throw new Error(await response.text());
-    const responseJSON = await response.json();
+    prevResponse = await retryFetch(nextLink);
+    const responseJSON = await prevResponse.json();
     result.push(...responseJSON);
   }
   return schema.parse(result);
 }
+
+/** Crosschecked against https://developerdocs.instructure.com/services/canvas/resources/assignments */
 const AssignmentSchema = z.array(
   z.object({
     name: z.string(),
@@ -30,13 +32,16 @@ const AssignmentSchema = z.array(
     due_at: z
       .string()
       .nullable()
-      .transform((x) => (x === null ? null : new Date(x))),
+      .transform((x) =>
+        x === null ? null : !isNaN(Date.parse(x)) ? Date.parse(x) : null
+      ),
     course_id: z.number(),
   })
 );
+/** Crosschecked against https://developerdocs.instructure.com/services/canvas/resources/submissions */
 const SubmissionSchema = z.array(
   z.object({
-    id: z.number(),
+    // id: z.number(),
     attempt: z
       .number()
       .nullable()
@@ -50,7 +55,7 @@ async function getAllAssignmentsForClass(canvasUrl: string, courseId: number) {
     AssignmentSchema
   );
   const submissions = await paginateEndpoint(
-    `${canvasUrl}/api/v1/courses/${courseId}/students/submissions?per_page=100&include[]=sub_assignment_submissions`,
+    `${canvasUrl}/api/v1/courses/${courseId}/students/submissions?per_page=100`, // removed the &include[]=sub_assignment_submissions
     SubmissionSchema
   );
   const submissionsMap: { [assignmentId in string]?: (typeof submissions)[0] } =
@@ -70,7 +75,7 @@ async function getAllAssignmentsForClass(canvasUrl: string, courseId: number) {
 async function listCourses(rootCanvasUrl: string) {
   const scrapedCourseData: { courseId: number; courseName: string }[] = [];
 
-  const html = await (await fetch(rootCanvasUrl + "/courses")).text();
+  const html = await (await retryFetch(rootCanvasUrl + "/courses")).text();
   const parsedDOM = parse(html);
   const courses = parsedDOM.querySelectorAll(".course-list-table-row");
   for (const course of courses) {
@@ -137,7 +142,7 @@ export async function getAllCanvasAssignments(
         name: assignment.name,
         id: assignment.id.toString(),
         courseId: assignment.course_id.toString(),
-        due: assignment.due_at?.getTime() ?? null,
+        due: assignment.due_at,
         url: assignment.html_url,
       }))
     );

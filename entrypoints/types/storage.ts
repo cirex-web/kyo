@@ -5,11 +5,9 @@ export const AssignmentSchema = z.object({
   name: z.string(),
   id: z.string(),
   url: z.string(),
+  /** will never be NaN thanks to Zod */
   due: z.number().nullable(),
-  courseId: z
-    .number()
-    .transform((x) => x.toString())
-    .or(z.string()),
+  courseId: z.string(),
 });
 
 /** Mapping from course id to info */
@@ -60,11 +58,11 @@ export const StorageSchema = z.object({
       })
     )
     .default({}),
-  /** should only be readable writeable by the frontend */
+  /** should only be readable and writeable by the frontend */
   frontendData: z
     .object({
       hideCompleted: z.boolean(),
-      /** keyed by sourceId+courseId+assignmentId */
+      /** keyed by sourceId/courseId/assignmentId */
       assignmentsSeen: z.record(
         z.string(),
         z.object({

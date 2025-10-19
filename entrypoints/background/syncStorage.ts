@@ -10,6 +10,7 @@ export async function setUpInMemoryStorage() {
   console.log("Initializing in-memory db!");
   const data = await browser.storage.local.get();
   state = StorageSchema.parse(data);
+  resetScrapeStatus();
 }
 export function setData<K extends keyof StorageSchema>(
   key: K,
@@ -28,4 +29,21 @@ export function getData<K extends keyof StorageSchema>(key: K) {
   if (state === undefined) throw new Error("not ready yet!");
 
   return state[key];
+}
+
+/**
+ * Resets scrape statuses to previously known status if the service worker was forcibly terminated on a previous scrape
+ */
+function resetScrapeStatus() {
+  setData("scrapeStatus", (statuses) =>
+    Object.fromEntries(
+      Object.entries(statuses).map(([k, status]): [typeof k, typeof status] => [
+        k,
+        {
+          ...status,
+          status: status?.lastSuccess === null ? "failed" : "success",
+        },
+      ])
+    )
+  );
 }

@@ -133,22 +133,6 @@ async function removeSource(sourceId: string) {
   );
 }
 
-/**
- * Resets scrape statuses to previously known status if the service worker was forcibly terminated on a previous scrape
- */
-function resetScrapeStatus() {
-  setData("scrapeStatus", (statuses) =>
-    Object.fromEntries(
-      Object.entries(statuses).map(([k, status]): [typeof k, typeof status] => [
-        k,
-        {
-          ...status,
-          status: status?.lastSuccess === null ? "failed" : "success",
-        },
-      ])
-    )
-  );
-}
 async function requestOriginPermission(origin: string | string[]) {
   return await browser.permissions
     .request({
@@ -175,9 +159,8 @@ async function setUpRecurringScrape() {
   }
 }
 
-export default defineBackground(async () => {
+export default defineBackground(() => {
   setUpInMemoryStorage().then(() => {
-    resetScrapeStatus();
     setUpRecurringScrape();
   });
 

@@ -165,9 +165,28 @@ function WelcomePlaceholder() {
     </div>
   );
 }
+function CompletedAssignmentsToggle() {
+  const { hideCompleted } = useStorage("frontendData");
+  const setFrontendStorage = useStorageSetter();
+  return (
+    <div className={css["toggle-container"]}>
+      <div className={css["toggle-container-fixed"]}>
+        <input
+          type="checkbox"
+          id={"toggle-completed"}
+          checked={hideCompleted}
+          onClick={() => setFrontendStorage("hideCompleted", !hideCompleted)}
+        />
+        <label htmlFor="toggle-completed">Hide Completed</label>
+      </div>
+    </div>
+  );
+}
 export function AssignmentsPanel() {
   const data = useStorage("data");
   const sources = useStorage("sources");
+  const { hideCompleted } = useStorage("frontendData");
+
   const flattenedAssignments = Object.entries(data)
     .map(([sourceId, data]) =>
       data.assignments.map((a) => ({
@@ -179,14 +198,16 @@ export function AssignmentsPanel() {
       }))
     )
     .flat()
-    .sort((a, b) => (a.due ?? 0) - (b.due ?? 0));
+    .sort((a, b) => (a.due ?? 0) - (b.due ?? 0))
+    .filter((a) => !hideCompleted || !a.submitted);
 
-  const today = DateTime.now().set({ hour: 0, minute: 0 });
+  const today = DateTime.now().minus({ days: 20 }).set({ hour: 0, minute: 0 });
 
   return sources.length === 0 ? (
     <WelcomePlaceholder />
   ) : (
     <div className={css["container"]}>
+      <CompletedAssignmentsToggle />
       {Array(10)
         .fill(undefined)
         .map((_, i) => {

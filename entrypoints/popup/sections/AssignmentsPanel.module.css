@@ -16,7 +16,7 @@
   }
 }
 .container {
-  /* margin-top: 10px; */
+  position: relative;
 }
 .day {
   padding-bottom: 0.025px; /* prevent margin collapse on bottom, lmao */
@@ -37,7 +37,7 @@
     margin-bottom: 35px;
     display: flex;
     flex-direction: column;
-    gap: 30px;
+    gap: 25px;
     .assignment {
       padding: 0 18px;
       .pills {
@@ -129,5 +129,53 @@
   }
   to {
     opacity: 1;
+  }
+}
+.toggle-container {
+  position: absolute;
+  top: 0;
+  .toggle-container-fixed {
+    position: fixed;
+    right: 20px;
+    background-color: var(--orange-100);
+    padding: 4px 10px;
+    border-radius: 5px;
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    border: 2px solid var(--orange-500);
+    border-top: 0;
+    border-top-left-radius: 0;
+    border-top-right-radius: 0;
+  }
+  input {
+    position: relative;
+    visibility: hidden;
+    width: 15px;
+    height: 15px;
+    cursor: pointer;
+  }
+  input::after {
+    content: "";
+    visibility: visible;
+    position: absolute;
+    inset: 0;
+
+    background-color: transparent;
+    border: 2px solid var(--gray-500);
+    border-radius: 5px;
+    transition: 0.03s all;
+  }
+  input:checked::after {
+    background-color: var(--orange-500);
+    border-color: var(--orange-500);
+  }
+  input:hover:not(:checked):not(:active)::after {
+    background-color: var(--gray-100);
+  }
+  label {
+    font-size: 12px;
+    font-family: Satoshi;
+    cursor: pointer;
   }
 }

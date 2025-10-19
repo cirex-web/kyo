@@ -188,7 +188,7 @@ function CompletedAssignmentsToggle() {
           type="checkbox"
           id={"toggle-completed"}
           checked={hideCompleted}
-          onClick={() => setFrontendStorage("hideCompleted", !hideCompleted)}
+          onChange={() => setFrontendStorage("hideCompleted", !hideCompleted)}
         />
         <label htmlFor="toggle-completed">Hide Completed</label>
       </div>

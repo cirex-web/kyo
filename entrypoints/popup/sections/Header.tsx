@@ -24,13 +24,11 @@ function SourceBox({
   data: StorageSchema["sources"][0] &
     Partial<StorageSchema["scrapeStatus"][keyof StorageSchema["scrapeStatus"]]>;
 }) {
-  const [showDefault, setShowDefault] = useState(true);
+  const [forceDefaultStatus, setShowDefault] = useState(true);
   const [firstRender, setFirstRender] = useState(true);
   const [_, setNow] = useState(DateTime.now());
   const [infoPopupOpen, setInfoPopupOpen] = useState(false);
-  useEffect(() => {
-    setFirstRender(false);
-  }, []);
+
   useEffect(() => {
     const intervalId = setInterval(() => setNow(DateTime.now()), 1000);
     return () => clearInterval(intervalId);
@@ -38,8 +36,11 @@ function SourceBox({
   useEffect(() => {
     if (!firstRender) {
       setShowDefault(false);
+
       const timeoutId = setTimeout(() => setShowDefault(true), 3000);
       return () => clearTimeout(timeoutId);
+    } else {
+      setFirstRender(false);
     }
   }, [source.status]);
   return (
@@ -83,7 +84,7 @@ function SourceBox({
               src={refreshIcon}
               alt=""
             />
-          ) : showDefault || source.status === undefined ? (
+          ) : forceDefaultStatus || source.status === undefined ? (
             <img
               className={
                 css["box__status_icon"] +

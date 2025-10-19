@@ -21,9 +21,9 @@ export const CourseSchema = z.record(
 export type Assignment = z.infer<typeof AssignmentSchema>;
 export type CoursesMap = z.infer<typeof CourseSchema>;
 
-// sync/synchronous storage
+// sync/synchronous storage (replaces value with default value using on failed validation)
 export const StorageSchema = z.object({
-  version: z.literal("1").default("1"),
+  version: z.literal("1").catch("1"),
   sources: z
     .array(
       z.discriminatedUnion("source", [
@@ -35,7 +35,7 @@ export const StorageSchema = z.object({
         }),
       ])
     )
-    .default([]),
+    .catch([]),
 
   data: z
     .record(
@@ -45,7 +45,7 @@ export const StorageSchema = z.object({
         courses: CourseSchema,
       })
     )
-    .default({}),
+    .catch({}),
 
   scrapeStatus: z
     .record(
@@ -57,7 +57,7 @@ export const StorageSchema = z.object({
         pid: z.number(),
       })
     )
-    .default({}),
+    .catch({}),
   /** should only be readable and writeable by the frontend */
   frontendData: z
     .object({
@@ -70,6 +70,6 @@ export const StorageSchema = z.object({
         })
       ),
     })
-    .default({ hideCompleted: false, assignmentsSeen: {} }),
+    .catch({ hideCompleted: false, assignmentsSeen: {} }),
 });
 export type StorageSchema = z.infer<typeof StorageSchema>;

@@ -10,6 +10,15 @@ export async function setUpInMemoryStorage() {
   console.log("Initializing in-memory db!");
   const data = await browser.storage.local.get();
   state = StorageSchema.parse(data);
+  // for (const [sourceId, data] of Object.entries(state.data)) {
+  //   for (const [courseId, course] of Object.entries(data.courses)) {
+  //     console.log(
+  //       sourceId,
+  //       course.name,
+  //       data.assignments.filter((a) => a.courseId === courseId).length
+  //     );
+  //   }
+  // }
   resetScrapeStatus();
 }
 export function setData<K extends keyof StorageSchema>(

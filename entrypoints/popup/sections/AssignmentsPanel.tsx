@@ -201,7 +201,7 @@ export function AssignmentsPanel() {
     .sort((a, b) => (a.due ?? 0) - (b.due ?? 0))
     .filter((a) => !hideCompleted || !a.submitted);
 
-  const today = DateTime.now().set({ hour: 0, minute: 0 });
+  const today = DateTime.now().minus({ days: 0 }).set({ hour: 0, minute: 0 });
 
   return sources.length === 0 ? (
     <WelcomePlaceholder />

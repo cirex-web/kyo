@@ -19,8 +19,10 @@ type ExpandedAssignment = Assignment & {
 };
 function AssignmentComponent({
   assignment,
+  isLate,
 }: {
   assignment: ExpandedAssignment;
+  isLate: boolean;
 }) {
   const { assignmentsSeen } = useStorage("frontendData");
   const setData = useStorageSetter();
@@ -50,7 +52,11 @@ function AssignmentComponent({
         <div
           className={css["pill"] + " " + css["pills__due-time"]}
           style={{
-            backgroundColor: assignment.submitted ? "#91d58b" : "#6da3f5",
+            backgroundColor: isLate
+              ? "var(--red-700)"
+              : assignment.submitted
+              ? "#91d58b"
+              : "#6da3f5",
           }}
         >
           <img
@@ -111,16 +117,18 @@ function AssignmentComponent({
 }
 function DaySection({
   day,
-  assignmentsForThatDay,
+  assignments,
+  showEvenIfEmpty,
+  now,
 }: {
   day: DateTime<true>;
-  assignmentsForThatDay: ExpandedAssignment[];
+  assignments: ExpandedAssignment[];
+  showEvenIfEmpty: boolean;
+  now: DateTime<true>;
 }) {
-  const today = DateTime.now();
-
-  const forwardDaysCovered = Interval.fromDateTimes(today, day).count("day");
-  const backwardDaysCovered = Interval.fromDateTimes(day, today).count("day");
-
+  const forwardDaysCovered = Interval.fromDateTimes(now, day).count("day");
+  const backwardDaysCovered = Interval.fromDateTimes(day, now).count("day");
+  if (!showEvenIfEmpty && assignments.length === 0) return;
   return (
     <div className={css["day"]}>
       <div className={css["day__date"]}>
@@ -133,15 +141,20 @@ function DaySection({
           : day.weekdayLong}{" "}
         ({day.month}/{day.day})
       </div>
-      {assignmentsForThatDay.length === 0 ? (
+      {assignments.length === 0 ? (
         <div className={css["assignments__empty"]}>~ no assignments due</div>
       ) : (
         <div className={css["assignments"]}>
-          {assignmentsForThatDay.map((assignment) => {
+          {assignments.map((assignment) => {
             return (
               <AssignmentComponent
                 assignment={assignment}
                 key={assignment.uniqueIdentifier}
+                isLate={
+                  !assignment.submitted &&
+                  assignment.due !== null &&
+                  now.toMillis() >= assignment.due
+                }
               />
             );
           })}
@@ -201,13 +214,36 @@ export function AssignmentsPanel() {
     .sort((a, b) => (a.due ?? 0) - (b.due ?? 0))
     .filter((a) => !hideCompleted || !a.submitted);
 
-  const today = DateTime.now().minus({ days: 0 }).set({ hour: 0, minute: 0 });
+  const now = DateTime.now().minus({ days: 0 });
+  const today = now.set({ hour: 0, minute: 0 });
+  const todayLastWeek = today.minus({ days: 7 });
 
   return sources.length === 0 ? (
     <WelcomePlaceholder />
   ) : (
     <div className={css["container"]}>
       <CompletedAssignmentsToggle />
+      {Array(7)
+        .fill(undefined)
+        .map((_, i) => {
+          const curDay = todayLastWeek.plus({ days: i });
+          const nextDay = todayLastWeek.plus({ days: i + 1 });
+          return (
+            <DaySection
+              day={curDay}
+              assignments={flattenedAssignments.filter(
+                (a) =>
+                  a.due !== null &&
+                  curDay.toMillis() <= a.due &&
+                  a.due < nextDay.toMillis() &&
+                  !a.submitted
+              )}
+              key={curDay.toMillis()}
+              showEvenIfEmpty={false}
+              now={now}
+            />
+          );
+        })}
       {Array(10)
         .fill(undefined)
         .map((_, i) => {
@@ -216,13 +252,15 @@ export function AssignmentsPanel() {
           return (
             <DaySection
               day={curDay}
-              assignmentsForThatDay={flattenedAssignments.filter(
+              assignments={flattenedAssignments.filter(
                 (a) =>
                   a.due !== null &&
                   curDay.toMillis() <= a.due &&
                   a.due < nextDay.toMillis()
               )}
               key={curDay.toMillis()}
+              showEvenIfEmpty={true}
+              now={now}
             />
           );
         })}

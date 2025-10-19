@@ -1,7 +1,10 @@
 {
   "extends": "./.wxt/tsconfig.json",
+
   "compilerOptions": {
     "allowImportingTsExtensions": true,
-    "jsx": "react-jsx"
+    "jsx": "react-jsx",
+    "noUncheckedIndexedAccess": true, // this should honestly be the default, since you're not guaranteed to get a value when you key into an object
+    "exactOptionalPropertyTypes": true // | undefined needs to be explicit
   }
 }

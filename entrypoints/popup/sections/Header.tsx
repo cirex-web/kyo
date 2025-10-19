@@ -168,7 +168,7 @@ export function Header() {
           <Tooltip
             id="sources-tooltip"
             clickable
-            className={css["sources-tooltip"]}
+            className={css["sources-tooltip"] ?? ""}
           />
         </div>
       </div>

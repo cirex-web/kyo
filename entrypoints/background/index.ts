@@ -124,12 +124,13 @@ async function removeSource(sourceId: string) {
   const sources = getData("sources");
   const { [sourceId]: _, ...filteredAssignments } = getData("data");
   const { [sourceId]: __, ...filteredScrapeStatus } = getData("scrapeStatus");
+  // we'll do it in this order to prevent missing foreign key relations, basically
+  setData("data", filteredAssignments);
+  setData("scrapeStatus", filteredScrapeStatus);
   setData(
     "sources",
     sources.filter((source) => source.id !== sourceId)
   );
-  setData("data", filteredAssignments);
-  setData("scrapeStatus", filteredScrapeStatus);
 }
 
 /**
@@ -141,7 +142,7 @@ function resetScrapeStatus() {
       Object.entries(statuses).map(([k, status]): [typeof k, typeof status] => [
         k,
         {
-          ...status!!!!!, // real excited!!!!
+          ...status,
           status: status?.lastSuccess === null ? "failed" : "success",
         },
       ])

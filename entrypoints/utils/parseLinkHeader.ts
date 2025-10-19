@@ -10,8 +10,8 @@ export function parseLinkHeader(header: string | null) {
   for (const part of parts) {
     const section = part.split(";");
     if (section.length !== 2) continue;
-    const url = section[0].replace(/<(.*)>/, "$1").trim();
-    const tag = section[1].replace(/rel="(.*)"/, "$1").trim();
+    const url = section[0]!.replace(/<(.*)>/, "$1").trim();
+    const tag = section[1]!.replace(/rel="(.*)"/, "$1").trim();
     links[tag] = url;
   }
 

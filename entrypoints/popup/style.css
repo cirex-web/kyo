@@ -22,6 +22,9 @@
   --gray-500: hsl(0, 0%, 60%);
   --gray-700: hsl(0, 0%, 40%);
 
+  --blue-500: hsl(216, 87%, 69%);
+  --blue-700: hsl(216, 87%, 49%);
+
   word-wrap: break-word;
 }
 

@@ -12,7 +12,14 @@ class Subscriber {
     this.key = key;
   }
 }
-const StorageClientContext = createContext<StorageClient | null>(null);
+type UpdateDataSignature = <K extends keyof StorageSchema["frontendData"]>(
+  key: K,
+  data: StorageSchema["frontendData"][K]
+) => void;
+const StorageClientContext = createContext<{
+  storageClient: StorageClient;
+  updateData: UpdateDataSignature;
+} | null>(null);
 export class StorageClient {
   storageData: StorageSchema | undefined = undefined;
   subscribers: Subscriber[] = [];
@@ -46,8 +53,18 @@ export function StorageProvider({
       }
     });
   }, []);
+  const updateData: UpdateDataSignature = (key, data) => {
+    if (storageClient.storageData === undefined)
+      throw new Error("Expected storage to be defined!");
+    browser.storage.local.set({
+      frontendData: {
+        ...storageClient.storageData.frontendData,
+        [key]: data,
+      },
+    });
+  };
   return (
-    <StorageClientContext.Provider value={storageClient}>
+    <StorageClientContext.Provider value={{ storageClient, updateData }}>
       {loaded && <div>{children}</div>}
     </StorageClientContext.Provider>
   );
@@ -58,21 +75,27 @@ export function useStorage<K extends StorageKeys>(key: K) {
   const subscriber = useRef(
     new Subscriber(key, () => setCounter((x) => x + 1))
   );
-  const storageClient = useContext(StorageClientContext);
-  if (storageClient === null)
+  const ctx = useContext(StorageClientContext);
+  if (ctx === null)
     throw new Error("Did you wrap this call in a storage provider?");
   useEffect(() => {
-    storageClient.subscribers.push(subscriber.current);
+    ctx.storageClient.subscribers.push(subscriber.current);
 
     return () => {
-      storageClient.subscribers = storageClient.subscribers.filter(
+      ctx.storageClient.subscribers = ctx.storageClient.subscribers.filter(
         (s) => s !== subscriber.current
       );
     };
   }, []);
-  if (storageClient.storageData === undefined)
+  if (ctx.storageClient.storageData === undefined)
     throw new Error(
       "Expected hook to only be rendered after initial storage load!"
     );
-  return storageClient.storageData[key]; // elements that use this hook are only rendered when storage is loaded!
+  return ctx.storageClient.storageData[key]; // elements that use this hook are only rendered when storage is loaded!
+}
+export function useStorageSetter() {
+  const ctx = useContext(StorageClientContext);
+  if (ctx === null)
+    throw new Error("Did you wrap this call in a storage provider?");
+  return ctx.updateData;
 }

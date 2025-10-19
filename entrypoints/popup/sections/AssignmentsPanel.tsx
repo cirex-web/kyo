@@ -1,4 +1,4 @@
-import { useStorage } from "../utils/storage";
+import { useStorage, useStorageSetter } from "../utils/storage";
 import css from "./AssignmentsPanel.module.css";
 import welcomeArrow from "../assets/welcome-arrow.svg?inline";
 import { Assignment, CoursesMap } from "@/entrypoints/types/storage";
@@ -7,15 +7,114 @@ import gradescopeIcon from "../assets/gradescope-icon.svg?inline";
 import canvasIcon from "../assets/canvas-icon.svg?inline";
 import emptyCheckmark from "../assets/empty-check.svg?inline";
 import filledCheckmark from "../assets/filled-check.svg";
+import xIcon from "../assets/x-icon.svg?inline";
+import { useLayoutEffect } from "react";
+import md5 from "md5";
+
+type ExpandedAssignment = Assignment & {
+  source: "gradescope" | "canvas" | undefined;
+  courseName: string | undefined;
+  uniqueIdentifier: string;
+  hash: string;
+};
+function AssignmentComponent({
+  assignment,
+}: {
+  assignment: ExpandedAssignment;
+}) {
+  const { assignmentsSeen } = useStorage("frontendData");
+  const setData = useStorageSetter();
+  const innerStatusRef = useRef<HTMLDivElement | null>(null);
+  // const closeIconRef = useRef<HTMLImageElement | null>(null);
+  const [statusPillWidth, setStatusPillWidth] = useState(0);
+  useLayoutEffect(() => {
+    // credit to https://github.com/motiondivision/motion/discussions/1884#discussioncomment-5861808
+    if (innerStatusRef.current) {
+      const resizeObserver = new ResizeObserver((entries) => {
+        if (!innerStatusRef.current) return;
+        const observedWidth = entries[0]?.borderBoxSize[0]?.inlineSize;
+        if (observedWidth !== undefined) setStatusPillWidth(observedWidth);
+      });
+
+      resizeObserver.observe(innerStatusRef.current, { box: "border-box" });
+
+      return () => {
+        // Cleanup the observer when the component is unmounted
+        resizeObserver.disconnect();
+      };
+    }
+  }, []);
+  return (
+    <div className={css["assignment"]} key={assignment.uniqueIdentifier}>
+      <div className={css["pills"]}>
+        <div
+          className={css["pill"] + " " + css["pills__due-time"]}
+          style={{
+            backgroundColor: assignment.submitted ? "#91d58b" : "#6da3f5",
+          }}
+        >
+          <img
+            className={css["due-time__check"]}
+            src={assignment.submitted ? filledCheckmark : emptyCheckmark}
+          />
+          <div className={css["due-time__time"]}>
+            {assignment.due
+              ? DateTime.fromMillis(assignment.due).toLocaleString(
+                  DateTime.TIME_SIMPLE
+                )
+              : "No due date"}
+          </div>
+        </div>
+        {assignmentsSeen[assignment.uniqueIdentifier]?.hash !==
+          assignment.hash && (
+          <div
+            className={css["pill"] + " " + css["pills__status"]}
+            style={{ width: statusPillWidth === 0 ? "auto" : statusPillWidth }}
+            onClick={() =>
+              setData("assignmentsSeen", {
+                ...assignmentsSeen,
+                [assignment.uniqueIdentifier]: { hash: assignment.hash },
+              })
+            }
+          >
+            <div
+              className={css["pill__status-pill-inner"]}
+              ref={innerStatusRef}
+            >
+              <span>
+                {assignment.uniqueIdentifier in assignmentsSeen
+                  ? "Updated"
+                  : "New!"}
+              </span>{" "}
+              {<img className={css[""]} src={xIcon} alt="" />}
+            </div>
+          </div>
+        )}
+      </div>
+      <a
+        className={css["assignment__name"]}
+        href={assignment.url}
+        target="_blank"
+      >
+        {assignment.name}
+      </a>
+      <div className={css["assignment__class"]}>
+        {assignment.courseName ?? "Course name unavailable"}{" "}
+        <img
+          className={css[""]}
+          src={assignment.source === "gradescope" ? gradescopeIcon : canvasIcon}
+          alt=""
+        />
+      </div>
+    </div>
+  );
+}
 function DaySection({
   day,
   assignmentsForThatDay,
 }: {
   day: DateTime<true>;
-  assignmentsForThatDay: (Assignment & {
-    source?: "gradescope" | "canvas";
-    courseName?: string;
-  })[];
+  assignmentsForThatDay: ExpandedAssignment[];
 }) {
   const today = DateTime.now();
 
@@ -40,49 +139,10 @@ function DaySection({
         <div className={css["assignments"]}>
           {assignmentsForThatDay.map((assignment) => {
             return (
-              <div className={css["assignment"]}>
-                <div
-                  className={css["assignment__due-time"]}
-                  style={{
-                    backgroundColor: assignment.submitted
-                      ? "#91d58b"
-                      : "#6da3f5",
-                  }}
-                >
-                  <img
-                    className={css["due-time__check"]}
-                    src={
-                      assignment.submitted ? filledCheckmark : emptyCheckmark
-                    }
-                  />
-                  <div className={css["due-time__time"]}>
-                    {assignment.due
-                      ? DateTime.fromMillis(assignment.due).toLocaleString(
-                          DateTime.TIME_SIMPLE
-                        )
-                      : "No due date"}
-                  </div>
-                </div>
-                <a
-                  className={css["assignment__name"]}
-                  href={assignment.url}
-                  target="_blank"
-                >
-                  {assignment.name}
-                </a>
-                <div className={css["assignment__class"]}>
-                  {assignment.courseName ?? "Course name unavailable"}{" "}
-                  <img
-                    className={css[""]}
-                    src={
-                      assignment.source === "gradescope"
-                        ? gradescopeIcon
-                        : canvasIcon
-                    }
-                    alt=""
-                  />
-                </div>
-              </div>
+              <AssignmentComponent
+                assignment={assignment}
+                key={assignment.uniqueIdentifier}
+              />
             );
           })}
         </div>
@@ -110,13 +170,16 @@ export function AssignmentsPanel() {
   const sources = useStorage("sources");
   const flattenedAssignments = Object.entries(data)
     .map(([sourceId, data]) =>
-      data!.assignments.map((a) => ({
+      data.assignments.map((a) => ({
         ...a,
         source: sources.find((s) => s.id === sourceId)?.source,
-        courseName: data!.courses[a.courseId]?.name,
+        courseName: data.courses[a.courseId]?.name,
+        uniqueIdentifier: sourceId + "/" + a.courseId + "/" + a.id,
+        hash: md5(JSON.stringify(`${a.due}/${a.name}`)), // should change when any relevant part of the assignment changes
       }))
     )
-    .flat();
+    .flat()
+    .sort((a, b) => (a.due ?? 0) - (b.due ?? 0));
 
   const today = DateTime.now().set({ hour: 0, minute: 0 });
 

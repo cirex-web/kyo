@@ -21,7 +21,8 @@ export function setData<K extends keyof StorageSchema>(
   } else {
     state[key] = val;
   }
-  browser.storage.local.set(state);
+  const { frontendData, ...stateWithoutFrontendData } = state;
+  browser.storage.local.set(stateWithoutFrontendData);
 }
 export function getData<K extends keyof StorageSchema>(key: K) {
   if (state === undefined) throw new Error("not ready yet!");

@@ -6,7 +6,7 @@ import { StorageClient, StorageProvider } from "./utils/storage.tsx";
 import hiraginoFont from "./assets/fonts/Hiragino Kaku Gothic Pro W3.otf";
 
 const storageClient = new StorageClient();
-console.log(hiraginoFont);
+
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
     <StorageProvider storageClient={storageClient}>

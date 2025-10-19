@@ -1,6 +1,6 @@
 const ROOT_GRADESCOPE_URL = "https://www.gradescope.com";
 import parse from "node-html-parser";
-import { Assignment, CoursesMap } from "./syncStorage";
+import { Assignment, CoursesMap } from "@/entrypoints/types/storage";
 import md5 from "md5";
 import { ScrapeResult } from ".";
 async function getAssignmentsPerCourse(courseId: string) {

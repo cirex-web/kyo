@@ -10,11 +10,10 @@ export const AssignmentSchema = z.object({
     .number()
     .transform((x) => x.toString())
     .or(z.string()),
-  // courseName:z.string()
 });
 
 /** Mapping from course id to info */
-export const CourseSchema = z.partialRecord(
+export const CourseSchema = z.record(
   z.string(),
   z.object({
     tracked: z.boolean(),
@@ -41,7 +40,7 @@ export const StorageSchema = z.object({
     .default([]),
 
   data: z
-    .partialRecord(
+    .record(
       z.string(),
       z.object({
         assignments: z.array(AssignmentSchema),
@@ -51,7 +50,7 @@ export const StorageSchema = z.object({
     .default({}),
 
   scrapeStatus: z
-    .partialRecord(
+    .record(
       z.string(),
       z.object({
         status: z.enum(["scraping", "failed", "success"]),
@@ -61,5 +60,18 @@ export const StorageSchema = z.object({
       })
     )
     .default({}),
+  /** should only be readable writeable by the frontend */
+  frontendData: z
+    .object({
+      hideCompleted: z.boolean(),
+      /** keyed by sourceId+courseId+assignmentId */
+      assignmentsSeen: z.record(
+        z.string(),
+        z.object({
+          hash: z.string(),
+        })
+      ),
+    })
+    .default({ hideCompleted: false, assignmentsSeen: {} }),
 });
 export type StorageSchema = z.infer<typeof StorageSchema>;

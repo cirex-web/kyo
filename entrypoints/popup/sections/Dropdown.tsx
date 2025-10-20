@@ -55,11 +55,11 @@ function CanvasPopupContent({
               setSearching(false);
 
               if (success) setSearchResults(parsedData);
-              else setSearchResults("Failed API response validation!");
+              else setSearchResults("Failed API response validation");
             })
             .catch((er) => {
               if (!searchStillValid) return;
-              setSearchResults(er?.message ?? "Something went wrong!");
+              setSearchResults(er?.message ?? "Something went wrong");
               setSearching(false);
             }),
         10
@@ -108,8 +108,8 @@ function CanvasPopupContent({
           <span className={css["status-text"]}>Searching...</span>
         ) : typeof modifiedSearchResults === "string" ? (
           <div className={css["status-text"] + " " + css["error-text"]}>
-            {modifiedSearchResults} If this problem persists, you can also enter
-            a url (eg. https://canvas.cmu.edu)
+            {modifiedSearchResults}! If this problem persists, you can also
+            enter a url (eg. https://canvas.cmu.edu)
           </div>
         ) : modifiedSearchResults.length === 0 && searchString.length !== 0 ? (
           <span className={css["status-text"]}>

@@ -4,6 +4,7 @@ import shrine from "../assets/shrine.svg?inline";
 import css from "./Header.module.css";
 import gradescopeLogo from "../assets/gradescope.svg?inline";
 import canvasLogo from "../assets/canvas.svg?inline";
+import devLogo from "../assets/testing-icon.png";
 import { useStorage } from "../utils/storage";
 import refreshIcon from "../assets/refresh.svg?inline"; // icon attributed to Dave Gandy (https://www.flaticon.com/authors/dave-gandy) (the popup made me feel bad lmao)
 import checkIcon from "../assets/check.svg";
@@ -73,7 +74,13 @@ function SourceBox({
         >
           <img
             className={css["box__logo"]}
-            src={source.source === "canvas" ? canvasLogo : gradescopeLogo}
+            src={
+              source.source === "canvas"
+                ? canvasLogo
+                : source.source === "gradescope"
+                ? gradescopeLogo
+                : devLogo
+            }
             alt=""
           />
           {source.status === "scraping" ? (
@@ -109,14 +116,22 @@ function SourceBox({
         <div className={css["popup"]}>
           <img
             className={css["popup__logo"]}
-            src={source.source === "gradescope" ? gradescopeLogo : canvasLogo}
+            src={
+              source.source === "gradescope"
+                ? gradescopeLogo
+                : source.source === "canvas"
+                ? canvasLogo
+                : devLogo
+            }
             alt=""
           />
           <div className={css["popup__desc"]}>
             <img className={css[""]} src={globeIcon} alt="" />
             {source.source === "gradescope"
               ? "https://gradescope.com"
-              : source.baseUrl}
+              : source.source === "canvas"
+              ? source.baseUrl
+              : "dev"}
           </div>
           <button
             className={css["popup__remove-src"]}
@@ -136,6 +151,7 @@ export function Header() {
   const sources = useStorage("sources");
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const plusButtonRef = useRef<HTMLButtonElement | null>(null);
+
   return (
     <>
       <div className={css["header"]}>

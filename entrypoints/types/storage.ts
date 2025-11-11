@@ -28,6 +28,7 @@ export const StorageSchema = z.object({
     .array(
       z.discriminatedUnion("source", [
         z.object({ source: z.literal("gradescope"), id: z.string() }),
+        z.object({ source: z.literal("dev"), id: z.string() }),
         z.object({
           source: z.literal("canvas"),
           baseUrl: z.string(),
@@ -69,7 +70,12 @@ export const StorageSchema = z.object({
           hash: z.string(),
         })
       ),
+      devModeEnabled: z.boolean().default(false),
     })
-    .catch({ hideCompleted: false, assignmentsSeen: {} }),
+    .catch({
+      hideCompleted: false,
+      assignmentsSeen: {},
+      devModeEnabled: false,
+    }),
 });
 export type StorageSchema = z.infer<typeof StorageSchema>;

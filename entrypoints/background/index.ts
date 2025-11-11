@@ -5,6 +5,7 @@ import { getData, setData, setUpInMemoryStorage } from "./syncStorage";
 import { getAllGradescopeAssignments } from "./gradescope";
 import { Assignment, CoursesMap, StorageSchema } from "../types/storage";
 import { MessageSchema } from "../types/messages";
+import { getAllDevAssignments } from "./dev";
 
 export interface ScrapeResult {
   assignments: Assignment[];
@@ -17,9 +18,11 @@ function _scrapeSource(source: StorageSchema["sources"][0]) {
   if (source.source === "gradescope") {
     thunk = async () =>
       await getAllGradescopeAssignments(curData?.courses ?? {});
-  } else {
+  } else if (source.source === "canvas") {
     thunk = async () =>
       await getAllCanvasAssignments(source.baseUrl, curData?.courses ?? {});
+  } else {
+    thunk = async () => await getAllDevAssignments(curData?.courses ?? {});
   }
   setData("scrapeStatus", (statuses) => ({
     ...statuses,
@@ -120,6 +123,13 @@ function addGradescopeSource() {
   setData("sources", [...prevSources, { source: "gradescope", id }]);
   return id;
 }
+function addDevSource() {
+  const prevSources = getData("sources");
+  if (prevSources.some((source) => source.source === "dev")) return undefined;
+  const id = crypto.randomUUID();
+  setData("sources", [...prevSources, { source: "dev", id }]);
+  return id;
+}
 async function removeSource(sourceId: string) {
   const sources = getData("sources");
   const { [sourceId]: _, ...filteredAssignments } = getData("data");
@@ -184,9 +194,13 @@ export default defineBackground(() => {
           "https://gradescope.com",
         ]);
         if (success) newSourceId = addGradescopeSource();
-      } else {
+      }
+      if (parsedMsg.data.type === "canvas") {
         const success = await requestOriginPermission(parsedMsg.data.url);
         if (success) newSourceId = addCanvasSource(parsedMsg.data.url);
+      }
+      if (parsedMsg.data.type === "dev") {
+        newSourceId = addDevSource();
       }
       if (newSourceId !== undefined) {
         scrapeSources(newSourceId);

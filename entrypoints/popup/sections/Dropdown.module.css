@@ -10,7 +10,7 @@
     background-color: transparent;
     display: block;
     width: 100%;
-    transition: 0.1s all;
+    transition: 0.1s background-color;
     height: 38px;
     display: flex;
     img {

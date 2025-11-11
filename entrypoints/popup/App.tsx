@@ -3,6 +3,7 @@ import { sendMessage } from "./utils/messaging";
 import { Header } from "./sections/Header";
 import { AssignmentsPanel } from "./sections/AssignmentsPanel";
 import css from "./App.module.css";
+import { useDevListener } from "./Dev";
 
 function App() {
   useEffect(() => {
@@ -12,7 +13,7 @@ function App() {
     sendMessage({ type: "ping" });
     return () => clearInterval(intervalId);
   }, []);
-
+  useDevListener();
   return (
     <>
       <div className={css["main-container"]}>

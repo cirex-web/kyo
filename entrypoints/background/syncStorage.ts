@@ -50,7 +50,12 @@ function resetScrapeStatus() {
         k,
         {
           ...status,
-          status: status?.lastSuccess === null ? "failed" : "success",
+          status:
+            status.status === "scraping"
+              ? status.lastScraped !== status.lastSuccess
+                ? "failed"
+                : "success"
+              : status.status,
         },
       ])
     )

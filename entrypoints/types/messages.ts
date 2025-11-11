@@ -7,6 +7,7 @@ export const MessageSchema = z.discriminatedUnion("type", [
     type: z.literal("add-source"),
     data: z.discriminatedUnion("type", [
       z.object({ type: z.literal("gradescope") }),
+      z.object({ type: z.literal("dev") }),
       z.object({ type: z.literal("canvas"), url: z.string() }),
     ]),
   }),

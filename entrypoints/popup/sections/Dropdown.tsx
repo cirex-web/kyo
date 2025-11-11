@@ -1,6 +1,7 @@
 import { useStorage } from "../utils/storage";
 import gradescopeLogo from "../assets/gradescope.svg?inline";
 import canvasLogo from "../assets/canvas.svg?inline";
+import testingLogo from "../assets/testing-icon.png?inline";
 import css from "./Dropdown.module.css";
 import { sendMessage } from "../utils/messaging";
 import { RefObject } from "react";
@@ -144,14 +145,20 @@ function AddSourceRow({
   type,
   onAdd,
 }: {
-  type: "gradescope" | "canvas";
+  type: "gradescope" | "canvas" | "dev";
   onAdd: () => void;
 }) {
   return (
     <button className={css["row-container"]} onClick={onAdd}>
       <img
         className={css[""]}
-        src={type === "gradescope" ? gradescopeLogo : canvasLogo}
+        src={
+          type === "gradescope"
+            ? gradescopeLogo
+            : type == "canvas"
+            ? canvasLogo
+            : testingLogo
+        }
         alt=""
       />
     </button>
@@ -170,6 +177,8 @@ export function Dropdown({
   const sources = useStorage("sources");
   const [canvasPopupOpen, setCanvasPopupOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement | null>(null);
+  const { devModeEnabled } = useStorage("frontendData");
+
   useEffect(() => {
     if (!isOpen) return;
     if (plusButtonRef.current === null || dropdownRef.current === null) return;
@@ -231,6 +240,18 @@ export function Dropdown({
                   sendMessage({
                     type: "add-source",
                     data: { type: "gradescope" },
+                  });
+                  onClose();
+                }}
+              />
+            )}
+            {devModeEnabled && (
+              <AddSourceRow
+                type="dev"
+                onAdd={() => {
+                  sendMessage({
+                    type: "add-source",
+                    data: { type: "dev" },
                   });
                   onClose();
                 }}

@@ -12,7 +12,7 @@ import { useLayoutEffect } from "react";
 import md5 from "md5";
 
 type ExpandedAssignment = Assignment & {
-  source: "gradescope" | "canvas" | undefined;
+  source: "gradescope" | "canvas" | "dev" | undefined;
   courseName: string | undefined;
   uniqueIdentifier: string;
   hash: string;
@@ -106,11 +106,15 @@ function AssignmentComponent({
       </a>
       <div className={css["assignment__class"]}>
         {assignment.courseName ?? "Course name unavailable"}{" "}
-        <img
-          className={css[""]}
-          src={assignment.source === "gradescope" ? gradescopeIcon : canvasIcon}
-          alt=""
-        />
+        {assignment.source !== "dev" && (
+          <img
+            className={css[""]}
+            src={
+              assignment.source === "gradescope" ? gradescopeIcon : canvasIcon
+            }
+            alt=""
+          />
+        )}
       </div>
     </div>
   );

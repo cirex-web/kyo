@@ -10,7 +10,7 @@ export default defineConfig({
       email: "cirex314@gmail.com",
     },
     version: "1.0.0",
-    name: "Kyo",
+    name: "Kyo - A Zero-Effort todo list for Canvas and Gradescope",
     description: "See your Gradescope and Canvas assignments in one place!",
   },
   // srcDir: "src", (this breaks hot reload if you have nested entrypoints eg. background/index.ts)

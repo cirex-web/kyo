@@ -17,10 +17,8 @@ async function getAssignmentsPerCourse(courseId: string) {
         ROOT_GRADESCOPE_URL +
         (row.querySelector(".table--primaryLink a")?.getAttribute("href") ??
           `/courses/${courseId}`);
-      const submitted =
-        typeof row
-          .querySelector(".table--primaryLink a")
-          ?.getAttribute("href") !== "undefined"; // wow this is like actually scuffed but there doesn't seem to be a better indicator lmao
+      const submitted = row.querySelector(".submissionStatus-warning") === null;
+
       const dueDateStr = row
         .querySelector(".submissionTimeChart--dueDate")
         ?.getAttribute("datetime");
@@ -37,6 +35,7 @@ async function getAssignmentsPerCourse(courseId: string) {
         md5(`${assignmentName}+${dueDateStr}+${courseId}`);
       return { assignmentName, url, submitted, dueDate, id };
     });
+  console.log(courseId, assignments);
   return assignments;
 }
 async function getAllCourses() {

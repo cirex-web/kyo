@@ -1,34 +1,37 @@
 import { useStorage, useStorageSetter } from "../utils/storage";
 import css from "./AssignmentsPanel.module.css";
 import welcomeArrow from "../assets/welcome-arrow.svg?inline";
-import { Assignment, CoursesMap } from "@/entrypoints/types/storage";
+import { Assignment } from "@/entrypoints/types/storage";
 import { DateTime, Interval } from "luxon";
 import gradescopeIcon from "../assets/gradescope-icon.svg?inline";
 import canvasIcon from "../assets/canvas-icon.svg?inline";
 import emptyCheckmark from "../assets/empty-check.svg?inline";
 import filledCheckmark from "../assets/filled-check.svg";
 import xIcon from "../assets/x-icon.svg?inline";
-import { useLayoutEffect } from "react";
+import StarIcon from "../assets/asterisk.svg?react";
+import { CSSProperties, useId, useLayoutEffect } from "react";
 import md5 from "md5";
+import { Tooltip } from "react-tooltip";
 
 type ExpandedAssignment = Assignment & {
   source: "gradescope" | "canvas" | "dev" | undefined;
   courseName: string | undefined;
   uniqueIdentifier: string;
   hash: string;
+  submittedOverride: boolean | undefined;
+  pastDueDate: boolean;
 };
 function AssignmentComponent({
   assignment,
-  isLate,
 }: {
   assignment: ExpandedAssignment;
-  isLate: boolean;
 }) {
   const { assignmentsSeen } = useStorage("frontendData");
   const setData = useStorageSetter();
   const innerStatusRef = useRef<HTMLDivElement | null>(null);
   // const closeIconRef = useRef<HTMLImageElement | null>(null);
   const [statusPillWidth, setStatusPillWidth] = useState(0);
+  const tooltipId = useId();
   useLayoutEffect(() => {
     // credit to https://github.com/motiondivision/motion/discussions/1884#discussioncomment-5861808
     if (innerStatusRef.current) {
@@ -46,31 +49,64 @@ function AssignmentComponent({
       };
     }
   }, []);
+
+  const toggleCompletion = () => {
+    setData("completionOverride", (pastOverrides) => {
+      const newOverrides = { ...pastOverrides };
+      if (assignment.uniqueIdentifier in newOverrides) {
+        delete newOverrides[assignment.uniqueIdentifier]; // we don't just set it to isCompleted because that implies that the override is still active
+      } else {
+        newOverrides[assignment.uniqueIdentifier] = !isCompleted;
+      }
+      return newOverrides;
+    });
+  };
+  const isCompleted = assignment.submittedOverride ?? assignment.submitted;
   return (
     <div className={css["assignment"]} key={assignment.uniqueIdentifier}>
       <div className={css["pills"]}>
         <div
-          className={css["pill"] + " " + css["pills__due-time"]}
-          style={{
-            backgroundColor: isLate
-              ? "var(--red-700)"
-              : assignment.submitted
-              ? "#91d58b"
-              : "#6da3f5",
-          }}
+          className={css["pills__due-time-wrapper"]}
+          style={
+            {
+              "--primary-bg-color": isCompleted
+                ? "#91d58b"
+                : assignment.pastDueDate
+                  ? "var(--red-700)"
+                  : "#6da3f5",
+              "--secondary-bg-color": isCompleted
+                ? "hsl(115, 47%, 95%)"
+                : assignment.pastDueDate
+                  ? "var(--red-100)"
+                  : "hsl(216, 87%, 97%)",
+            } as CSSProperties
+          }
         >
-          <img
-            className={css["due-time__check"]}
-            src={assignment.submitted ? filledCheckmark : emptyCheckmark}
-          />
-          <div className={css["due-time__time"]}>
-            {assignment.due
-              ? DateTime.fromMillis(assignment.due).toLocaleString(
-                  DateTime.TIME_SIMPLE
-                )
-              : "No due date"}
+          <div className={css["pill"] + " " + css["pills__due-time"]}>
+            <img
+              className={css["due-time__check"]}
+              src={isCompleted ? filledCheckmark : emptyCheckmark}
+            />
+            <div className={css["due-time__time"]}>
+              {assignment.due
+                ? DateTime.fromMillis(assignment.due).toLocaleString(
+                    DateTime.TIME_SIMPLE,
+                  )
+                : "No due date"}
+            </div>
           </div>
+          {assignment.submittedOverride !== undefined && (
+            <a
+              className={css["pills__override-indicator"]}
+              data-tooltip-id={tooltipId}
+              data-tooltip-content="status overridden"
+              data-tooltip-place="top"
+            >
+              <StarIcon />
+            </a>
+          )}
         </div>
+        <Tooltip id={tooltipId} className={css["override-tooltip"] ?? ""} />
         {assignmentsSeen[assignment.uniqueIdentifier]?.hash !==
           assignment.hash && (
           <div
@@ -96,6 +132,16 @@ function AssignmentComponent({
             </div>
           </div>
         )}
+        <button
+          className={css["pills__toggle-completion"]}
+          onClick={toggleCompletion}
+        >
+          {assignment.submittedOverride !== undefined
+            ? "reset"
+            : assignment.submitted
+              ? "mark incomplete"
+              : "mark complete"}
+        </button>
       </div>
       <a
         className={css["assignment__name"]}
@@ -123,26 +169,26 @@ function DaySection({
   day,
   assignments,
   showEvenIfEmpty,
-  now,
+  today,
 }: {
   day: DateTime<true>;
   assignments: ExpandedAssignment[];
   showEvenIfEmpty: boolean;
-  now: DateTime<true>;
+  today: DateTime<true>;
 }) {
-  const forwardDaysCovered = Interval.fromDateTimes(now, day).count("day");
-  const backwardDaysCovered = Interval.fromDateTimes(day, now).count("day");
+  const forwardDaysCovered = Interval.fromDateTimes(today, day).count("day");
+  const backwardDaysCovered = Interval.fromDateTimes(day, today).count("day");
   if (!showEvenIfEmpty && assignments.length === 0) return;
   return (
     <div className={css["day"]}>
       <div className={css["day__date"]}>
-        {backwardDaysCovered === 2
+        {backwardDaysCovered === 1
           ? "Yesterday"
-          : forwardDaysCovered === 1 || backwardDaysCovered === 1
-          ? "Today"
-          : forwardDaysCovered === 2
-          ? "Tomorrow"
-          : day.weekdayLong}{" "}
+          : forwardDaysCovered === 0 || backwardDaysCovered === 0
+            ? "Today"
+            : forwardDaysCovered === 1
+              ? "Tomorrow"
+              : day.weekdayLong}{" "}
         ({day.month}/{day.day})
       </div>
       {assignments.length === 0 ? (
@@ -154,11 +200,6 @@ function DaySection({
               <AssignmentComponent
                 assignment={assignment}
                 key={assignment.uniqueIdentifier}
-                isLate={
-                  !assignment.submitted &&
-                  assignment.due !== null &&
-                  now.toMillis() >= assignment.due
-                }
               />
             );
           })}
@@ -200,74 +241,78 @@ function CompletedAssignmentsToggle() {
   );
 }
 export function AssignmentsPanel() {
+  const now = DateTime.now();
+  const today = now.startOf("day");
+  const todayLastWeek = today.minus({ days: 7 });
+
   const data = useStorage("data");
   const sources = useStorage("sources");
-  const { hideCompleted } = useStorage("frontendData");
+  const { hideCompleted, completionOverride } = useStorage("frontendData");
 
   const flattenedAssignments = Object.entries(data)
     .map(([sourceId, data]) =>
-      data.assignments.map((a) => ({
-        ...a,
-        source: sources.find((s) => s.id === sourceId)?.source,
-        courseName: data.courses[a.courseId]?.name,
-        uniqueIdentifier: sourceId + "/" + a.courseId + "/" + a.id,
-        hash: md5(JSON.stringify(`${a.due}/${a.name}`)), // should change when any relevant part of the assignment changes
-      }))
+      data.assignments
+        .map((a) => ({
+          ...a,
+          source: sources.find((s) => s.id === sourceId)?.source,
+          courseName: data.courses[a.courseId]?.name,
+          uniqueIdentifier: sourceId + "/" + a.courseId + "/" + a.id,
+          hash: md5(JSON.stringify(`${a.due}/${a.name}`)), // should change when any relevant part of the assignment changes
+          pastDueDate: a.due !== null && now.toMillis() >= a.due,
+        }))
+        .map((a) => ({
+          ...a,
+          submittedOverride: completionOverride[a.uniqueIdentifier],
+        })),
     )
     .flat()
     .sort((a, b) => (a.due ?? 0) - (b.due ?? 0))
-    .filter((a) => !hideCompleted || !a.submitted);
-
-  const now = DateTime.now().minus({ days: 0 });
-  const today = now.set({ hour: 0, minute: 0 });
-  const todayLastWeek = today.minus({ days: 7 });
+    .filter((a) => {
+      return !hideCompleted || !(a.submittedOverride ?? a.submitted);
+    });
 
   return sources.length === 0 ? (
     <WelcomePlaceholder />
   ) : (
     <div className={css["container"]}>
       <CompletedAssignmentsToggle />
-      {Array(7)
-        .fill(undefined)
-        .map((_, i) => {
-          const curDay = todayLastWeek.plus({ days: i });
-          const nextDay = todayLastWeek.plus({ days: i + 1 });
-          return (
-            <DaySection
-              day={curDay}
-              assignments={flattenedAssignments.filter(
-                (a) =>
-                  a.due !== null &&
-                  curDay.toMillis() <= a.due &&
-                  a.due < nextDay.toMillis() &&
-                  !a.submitted
-              )}
-              key={curDay.toMillis()}
-              showEvenIfEmpty={false}
-              now={now}
-            />
-          );
-        })}
-      {Array(10)
-        .fill(undefined)
-        .map((_, i) => {
-          const curDay = today.plus({ days: i });
-          const nextDay = today.plus({ days: i + 1 });
-          return (
-            <DaySection
-              day={curDay}
-              assignments={flattenedAssignments.filter(
-                (a) =>
-                  a.due !== null &&
-                  curDay.toMillis() <= a.due &&
-                  a.due < nextDay.toMillis()
-              )}
-              key={curDay.toMillis()}
-              showEvenIfEmpty={true}
-              now={now}
-            />
-          );
-        })}
+      {[...Array(7)].map((_, i) => {
+        const curDay = todayLastWeek.plus({ days: i });
+        const nextDay = todayLastWeek.plus({ days: i + 1 });
+        return (
+          <DaySection
+            day={curDay}
+            assignments={flattenedAssignments.filter(
+              (a) =>
+                a.due !== null &&
+                curDay.toMillis() <= a.due &&
+                a.due < nextDay.toMillis() &&
+                !(a.submittedOverride ?? a.submitted), // only show late assignments if they still haven't been completed
+            )}
+            key={curDay.toMillis()}
+            showEvenIfEmpty={false}
+            today={today}
+          />
+        );
+      })}
+      {[...Array(10)].map((_, i) => {
+        const curDay = today.plus({ days: i });
+        const nextDay = today.plus({ days: i + 1 });
+        return (
+          <DaySection
+            day={curDay}
+            assignments={flattenedAssignments.filter(
+              (a) =>
+                a.due !== null &&
+                curDay.toMillis() <= a.due &&
+                a.due < nextDay.toMillis(),
+            )}
+            key={curDay.toMillis()}
+            showEvenIfEmpty={true}
+            today={today}
+          />
+        );
+      })}
     </div>
   );
 }

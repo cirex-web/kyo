@@ -23,6 +23,7 @@
     "react": "^19.1.1",
     "react-dom": "^19.1.1",
     "react-tooltip": "^5.30.0",
+    "vite-plugin-svgr": "^4.5.0",
     "zod": "^4.1.12"
   },
   "devDependencies": {

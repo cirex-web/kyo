@@ -13,15 +13,20 @@
   --orange-150: hsl(19, 88%, 95%);
   --orange-200: hsl(19, 88%, 91%);
   --orange-300: #fac7b0;
-  --orange-500: #f8ae8d;
+  --orange-500: hsl(19, 88%, 76%);
+  --orange-700: hsl(19, 75%, 64%);
   --orange-900: #6d2505;
 
-  --red-700: #cc4040;
+  --red-100: hsl(0, 93%, 95%);
+  --red-200: hsl(0, 48%, 78%);
+  --red-500: hsl(0, 77%, 66%);
+  --red-700: hsl(0, 58%, 53%);
 
   --gray-100: hsl(0, 0%, 91%);
   --gray-400: hsl(0, 0%, 71%);
   --gray-500: hsl(0, 0%, 60%);
   --gray-700: hsl(0, 0%, 40%);
+  --gray-900: hsl(0, 0%, 20%);
 
   --blue-500: hsl(216, 87%, 69%);
   --blue-700: hsl(216, 87%, 49%);
@@ -39,6 +44,9 @@ a:hover {
 }
 button {
   cursor: pointer;
+  &:disabled {
+    cursor: not-allowed;
+  }
 }
 body {
   height: 600px;

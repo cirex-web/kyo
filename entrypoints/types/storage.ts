@@ -70,11 +70,14 @@ export const StorageSchema = z.object({
           hash: z.string(),
         })
       ),
+      /** keyed by sourceId/courseId/assignmentId - user's desired completion state override (if it exists, the override is active) */
+      completionOverride: z.record(z.string(), z.boolean()).default({}),
       devModeEnabled: z.boolean().default(false),
     })
     .catch({
       hideCompleted: false,
       assignmentsSeen: {},
+      completionOverride: {},
       devModeEnabled: false,
     }),
 });

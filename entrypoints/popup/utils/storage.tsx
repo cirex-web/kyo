@@ -14,7 +14,11 @@ class Subscriber {
 }
 type UpdateDataSignature = <K extends keyof StorageSchema["frontendData"]>(
   key: K,
-  data: StorageSchema["frontendData"][K]
+  data:
+    | StorageSchema["frontendData"][K]
+    | ((
+        prevData: StorageSchema["frontendData"][K]
+      ) => StorageSchema["frontendData"][K])
 ) => void;
 const StorageClientContext = createContext<{
   storageClient: StorageClient;
@@ -59,7 +63,10 @@ export function StorageProvider({
     browser.storage.local.set({
       frontendData: {
         ...storageClient.storageData.frontendData,
-        [key]: data,
+        [key]:
+          typeof data === "function"
+            ? data(storageClient.storageData["frontendData"][key])
+            : data,
       },
     });
   };

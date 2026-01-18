@@ -99,7 +99,7 @@ function AssignmentComponent({
             <a
               className={css["pills__override-indicator"]}
               data-tooltip-id={tooltipId}
-              data-tooltip-content="status overridden"
+              data-tooltip-content="manual override"
               data-tooltip-place="top"
             >
               <StarIcon />
